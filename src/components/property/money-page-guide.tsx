@@ -206,7 +206,97 @@ function villaSaleGuide(o: {
   };
 }
 
+const areaLine = (s: Stats, rent: boolean, limit = 6) =>
+  s.byArea.slice(0, limit).map((a, i, arr) => (
+    <span key={a.slug}>
+      <A href={`/rent/${a.slug}`}>{a.name}</A> {a.count} (median {baht(a.median, rent)})
+      {i < arr.length - 1 ? ", " : "."}
+    </span>
+  ));
+
 const GUIDES: Record<string, Guide> = {
+  "/rent/monthly": {
+    title: (s) => `Monthly & Short-Term Rentals in Phuket: ${s.n} Condos, Houses & Villas`,
+    description: (s) =>
+      `${s.n} Phuket rentals offering monthly, short-term or 1–6 month leases — ${baht(s.min, true)} to ${baht(s.max, true)} a month in Bang Tao, Phuket Town, Kathu, Rawai and more.`,
+    kicker: "Renter's guide",
+    heading: "Renting in Phuket by the month",
+    body: (s) => (
+      <>
+        <p>
+          Most Phuket owners want a 12-month lease. These <strong>{s.n} rentals</strong>{" "}
+          say in the listing that they also take monthly, short-term or 1–6 month
+          stays, from {baht(s.min, true)} to {baht(s.max, true)} a month (median{" "}
+          {baht(s.median, true)}). By size: {bedsLine(s, true)}.
+        </p>
+        <p>Where they are: {areaLine(s, true)}</p>
+        <p>
+          A short stay usually costs more per month than the same home on a 12-month
+          lease, and many owners charge more in high season (roughly December to
+          March) — each listing shows the owner&apos;s own terms. Electricity is often
+          billed on top. Read{" "}
+          <A href="/blog/before-you-sign-a-lease-in-phuket">before you sign a lease in Phuket</A>{" "}
+          and <A href="/blog/phuket-rent-by-area-2026">Phuket rent by area</A>.
+        </p>
+      </>
+    ),
+    faqs: (s) => [
+      {
+        q: "Can I rent a condo or house in Phuket for one month?",
+        a: `Yes — ${s.n} of our available rentals say they accept monthly or short-term stays, from ${baht(s.min, true)} a month. Most other homes are let on 12-month leases only.`,
+      },
+      {
+        q: "Where are the monthly rentals in Phuket?",
+        a: `On our current list: ${s.byArea.map((a) => `${a.name} ${a.count}`).join(", ")}.`,
+      },
+      {
+        q: "Is a monthly rental more expensive than a yearly lease?",
+        a: "Usually, yes. Owners who take both often list a lower rate for 12 months and a higher one for shorter stays, and raise short-stay prices in high season. The rental terms on each listing show the exact figures.",
+      },
+    ],
+    ask: "Hi Islander Home, I'm looking for a monthly / short-term rental in Phuket.",
+  },
+
+  "/rent/pet-friendly": {
+    title: (s) => `Pet-Friendly Rentals in Phuket: ${s.n} Houses, Villas & Condos That Accept Pets`,
+    description: (s) =>
+      `${s.n} Phuket rentals where the owner accepts pets — ${baht(s.min, true)} to ${baht(s.max, true)} a month in Koh Kaew, Chalong, Rawai, Bang Tao and more.`,
+    kicker: "Renter's guide",
+    heading: "Renting in Phuket with a pet",
+    body: (s) => (
+      <>
+        <p>
+          These <strong>{s.n} rentals</strong> say in the listing that pets are allowed,
+          welcome or considered, from {baht(s.min, true)} to {baht(s.max, true)} a month
+          (median {baht(s.median, true)}). By size: {bedsLine(s, true)}.
+        </p>
+        <p>Where they are: {areaLine(s, true)}</p>
+        <p>
+          Houses with a garden are the easiest; in condos the building&apos;s own rules
+          apply on top of the owner&apos;s, and some only take cats or small pets. Some
+          owners ask for an extra, refundable pet deposit. Tell us your pet&apos;s type and
+          size when you enquire. More in{" "}
+          <A href="/blog/pet-friendly-rentals-in-phuket">pet-friendly rentals in Phuket</A>.
+        </p>
+      </>
+    ),
+    faqs: (s) => [
+      {
+        q: "Can I rent a house in Phuket with a dog?",
+        a: `Yes — ${s.n} of our available rentals accept pets, mostly houses and villas. Large dogs are agreed case by case, so mention size and breed in your first message.`,
+      },
+      {
+        q: "Where are the pet-friendly rentals in Phuket?",
+        a: `On our current list: ${s.byArea.map((a) => `${a.name} ${a.count}`).join(", ")}.`,
+      },
+      {
+        q: "Do pet-friendly rentals cost more?",
+        a: "Usually the rent is the same, but some owners ask for an extra refundable pet deposit or charge a little more for a pet. Each listing shows the owner's terms.",
+      },
+    ],
+    ask: "Hi Islander Home, I'm looking for a pet-friendly rental in Phuket.",
+  },
+
   "/buy/rawai/villas": villaSaleGuide({
     area: "Rawai",
     alsoCalled: "Nai Harn & Saiyuan",
