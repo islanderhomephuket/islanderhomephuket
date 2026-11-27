@@ -38,6 +38,14 @@ export default function RentPage() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/rent/pet-friendly"
+                className="inline-block border border-sand px-4 py-2 text-sm text-paper/80 transition-colors hover:border-gold hover:text-gold"
+              >
+                Pet-friendly rentals
+              </Link>
+            </li>
           </ul>
         </Container>
       </section>

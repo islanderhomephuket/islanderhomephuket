@@ -16,6 +16,7 @@ import { AREAS } from "@/lib/constants";
 import { amenityPagesFor, type AmenityPage } from "@/lib/amenity-pages";
 import { breadcrumbJsonLd, listingItemListJsonLd, priceRange } from "@/lib/seo";
 import type { Property } from "@/lib/types";
+import { MoneyPageGuide } from "@/components/property/money-page-guide";
 
 export function AmenityIntentPage({
   page,
@@ -146,6 +147,13 @@ export function AmenityIntentPage({
           )}
         </Container>
       </section>
+
+      {/* Renders only for pages with a guide written for them (money-page-guide.tsx). */}
+      <MoneyPageGuide
+        path={`/${page.intent}/${page.slug}`}
+        properties={properties}
+        rent={page.intent === "rent"}
+      />
     </>
   );
 }

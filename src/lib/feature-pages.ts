@@ -1,6 +1,6 @@
 /**
- * `/rent/monthly` and `/rent/pet-friendly` — rentals grouped by a lease term or
- * a house rule rather than by area, type or budget.
+ * `/rent/monthly` — rentals grouped by lease term rather than by area, type or
+ * budget. (Pets have their own page, `/rent/pet-friendly`, in amenity-pages.ts.)
  *
  * Both exist because of where enquiries come from. From 17 Nov 2026 ChatGPT was
  * the site's largest source of WhatsApp clicks, and the listings it sent people
@@ -26,22 +26,15 @@ const MONTHLY =
   /short[- ]term|short stays?|month[- ]to[- ]month|(?<![-\w])monthly(?! housekeeping| cleaning| pool| garden)|minimum (stay )?(of )?(one|1|2|3|6) months?|(?<!\d)[1-6][- ]months? (min|minimum|lease|contract|stay)|daily (rental|rates?|stays?)|per night/;
 const YEAR_ONLY = /only 1[- ]year lease|1[- ]year lease only|minimum (lease )?(of )?(1|one)[- ]year|12[- ]months? minimum/;
 
-const PETS =
-  /pet[- ]friendly|pets? (are )?(allowed|welcome|ok|accepted|considered)|(dogs?|cats?) (allowed|welcome|ok)|small pets?/;
-const NO_PETS = /no pets?|pets? not allowed|not pet[- ]friendly/;
 
 export const isMonthlyRental = (p: Property) => {
   const t = text(p);
   return MONTHLY.test(t) && !YEAR_ONLY.test(t);
 };
 
-export const isPetFriendly = (p: Property) => {
-  const t = text(p);
-  return PETS.test(t) && !NO_PETS.test(t);
-};
 
 export interface FeaturePage {
-  slug: "monthly" | "pet-friendly";
+  slug: "monthly";
   /** Breadcrumb / H1. */
   heading: string;
   /** Short name for links: "Monthly & short-term rentals". */
@@ -55,12 +48,6 @@ export const FEATURE_PAGES: FeaturePage[] = [
     heading: "Monthly & Short-Term Rentals in Phuket",
     label: "Monthly & short-term rentals",
     match: isMonthlyRental,
-  },
-  {
-    slug: "pet-friendly",
-    heading: "Pet-Friendly Rentals in Phuket",
-    label: "Pet-friendly rentals",
-    match: isPetFriendly,
   },
 ];
 

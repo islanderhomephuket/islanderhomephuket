@@ -141,6 +141,9 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
                 {o.label}
               </ButtonLink>
             ))}
+            <ButtonLink href="/rent/pet-friendly" variant="outline">
+              Pet-friendly rentals
+            </ButtonLink>
             <ButtonLink href="/rent" variant="outline">
               All rentals in Phuket
             </ButtonLink>

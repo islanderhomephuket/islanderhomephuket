@@ -266,8 +266,7 @@ const GUIDES: Record<string, Guide> = {
     body: (s) => (
       <>
         <p>
-          These <strong>{s.n} rentals</strong> say in the listing that pets are allowed,
-          welcome or considered, from {baht(s.min, true)} to {baht(s.max, true)} a month
+          These <strong>{s.n} rentals</strong> are from owners who accept pets, from {baht(s.min, true)} to {baht(s.max, true)} a month
           (median {baht(s.median, true)}). By size: {bedsLine(s, true)}.
         </p>
         <p>Where they are: {areaLine(s, true)}</p>
