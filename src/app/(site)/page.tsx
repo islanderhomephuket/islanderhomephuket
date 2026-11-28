@@ -5,6 +5,7 @@ import { Hero, type HeroSlide } from "@/components/home/hero";
 import { BrowseLinks } from "@/components/home/browse-links";
 import { PhuketGuidePreview } from "@/components/home/phuket-guide-preview";
 import { CtaBand } from "@/components/home/cta-band";
+import { Reels } from "@/components/home/reels";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ZoneCard } from "@/components/property/zone-card";
@@ -119,6 +120,8 @@ export default async function HomePage() {
       <BrowseLinks />
 
       <PhuketGuidePreview />
+
+      <Reels />
 
       <CtaBand image={featured[0]?.cover_image} signature />
 
