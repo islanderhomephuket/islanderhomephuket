@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Play } from "lucide-react";
+import { Play, Volume2, VolumeX } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { CONTACT } from "@/lib/constants";
 
@@ -78,6 +78,58 @@ export function Reels() {
     setHovered((v) => (v === id ? null : v));
   }
 
+  // Sound on hover is not ours to grant: a browser will not let a video make
+  // noise on its own until the visitor has interacted with the page, and it
+  // rejects the play() outright if we ask with the sound on. So we ask for
+  // sound first and fall back to silence when refused — then the speaker says
+  // which of the two happened, and pressing it is itself the interaction that
+  // unlocks the rest.
+  const [muted, setMuted] = useState(true);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  // Kept in a ref, not state: the preference has to be readable inside the
+  // effect below without making the effect re-run and restart the clip.
+  const wantSound = useRef(true);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    let gone = false;
+    void (async () => {
+      if (wantSound.current) {
+        el.muted = false;
+        try {
+          await el.play();
+          if (!gone) setMuted(false);
+          return;
+        } catch {
+          // the autoplay policy turned us down; carry on silently
+        }
+      }
+      el.muted = true;
+      if (!gone) setMuted(true);
+      try {
+        await el.play();
+      } catch {
+        /* nothing left to try */
+      }
+    })();
+    return () => {
+      gone = true;
+    };
+  }, [hovered]);
+
+  function toggleSound() {
+    const el = videoRef.current;
+    // Silent now means they are asking for sound, and the other way round.
+    const sound = muted;
+    wantSound.current = sound;
+    setMuted(!sound);
+    if (el) {
+      el.muted = !sound;
+      void el.play().catch(() => {});
+    }
+  }
+
   return (
     <section className="bg-charcoal py-24 sm:py-32">
       <Container>
@@ -139,10 +191,9 @@ export function Reels() {
                         // Keyed so a second hover starts the clip over rather
                         // than resuming wherever the cursor left it.
                         key={reel.id}
+                        ref={videoRef}
                         src={`/reels/${reel.id}.mp4`}
                         poster={`/reels/${reel.id}.webp`}
-                        autoPlay
-                        muted
                         loop
                         playsInline
                         preload="none"
@@ -158,6 +209,21 @@ export function Reels() {
                     </span>
                   </button>
                 )}
+
+                {hovered === reel.id && playing !== reel.id && !stillsOnly && (
+                  <button
+                    type="button"
+                    onClick={toggleSound}
+                    aria-label={muted ? "Turn the sound on" : "Turn the sound off"}
+                    className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-paper/40 bg-black/50 text-paper backdrop-blur-sm transition-colors hover:bg-paper hover:text-ink"
+                  >
+                    {muted ? (
+                      <VolumeX className="h-4 w-4" />
+                    ) : (
+                      <Volume2 className="h-4 w-4" />
+                    )}
+                  </button>
+                )}
               </div>
               <Link
                 href={reel.href}
@@ -171,8 +237,9 @@ export function Reels() {
         </ul>
 
         <p className="mt-8 text-xs text-paper/35">
-          Point at a card for a silent preview; the full reel loads from
-          Instagram only when you press play.{" "}
+          Point at a card to preview it. Browsers keep a preview silent until
+          you have used the page, so press the speaker if you hear nothing.
+          The full reel loads from Instagram only when you press play.{" "}
           <Link href="/contact" className="underline-offset-4 hover:text-paper/60 hover:underline">
             Ask us about any of these
           </Link>
