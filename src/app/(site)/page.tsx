@@ -96,6 +96,10 @@ export default async function HomePage() {
         </section>
       )}
 
+      <Reels />
+
+      <CtaBand image={featured[0]?.cover_image} signature />
+
       {/* Areas */}
       <section className="bg-charcoal py-24 sm:py-32">
         <Container>
@@ -120,10 +124,6 @@ export default async function HomePage() {
       <BrowseLinks />
 
       <PhuketGuidePreview />
-
-      <Reels />
-
-      <CtaBand image={featured[0]?.cover_image} signature />
 
       {/* Journal */}
       {posts.length > 0 && (

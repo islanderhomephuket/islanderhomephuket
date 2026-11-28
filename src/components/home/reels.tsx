@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Play } from "lucide-react";
@@ -19,6 +19,13 @@ import { CONTACT } from "@/lib/constants";
  * reel, 39–56 KB of WebP — and the iframe is inserted only on click. Nothing
  * reaches Instagram until a visitor chooses to watch, which also keeps the
  * page free of third-party cookies by default.
+ *
+ * Pointing at a card plays a silent preview: the first twenty seconds of the
+ * reel, 432 px wide, 0.3–1.1 MB, served from our own origin. The embed cannot
+ * be told to play, and loading one on hover would fetch 1.5 MB every time a
+ * cursor crossed the row, so the preview is a separate, much smaller file
+ * that is only requested once someone actually points at a card. Clicking
+ * still swaps in the real reel, with its sound and its comments.
  */
 const REELS: { id: string; caption: string; alt: string; href: string }[] = [
   {
@@ -43,6 +50,33 @@ const REELS: { id: string; caption: string; alt: string; href: string }[] = [
 
 export function Reels() {
   const [playing, setPlaying] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  // Someone who has asked their system for less motion did not ask for three
+  // videos to start themselves under the cursor.
+  const [stillsOnly, setStillsOnly] = useState(false);
+
+  useEffect(() => {
+    const q = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setStillsOnly(q.matches);
+    sync();
+    q.addEventListener("change", sync);
+    return () => q.removeEventListener("change", sync);
+  }, []);
+
+  // A cursor travelling across the row touches all three cards on its way to
+  // whatever it was aimed at. Without this pause that is three downloads
+  // nobody asked for; with it, only a cursor that stops costs anything.
+  const armed = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (armed.current) clearTimeout(armed.current); }, []);
+
+  function enter(id: string) {
+    if (armed.current) clearTimeout(armed.current);
+    armed.current = setTimeout(() => setHovered(id), 180);
+  }
+  function leave(id: string) {
+    if (armed.current) clearTimeout(armed.current);
+    setHovered((v) => (v === id ? null : v));
+  }
 
   return (
     <section className="bg-charcoal py-24 sm:py-32">
@@ -70,7 +104,11 @@ export function Reels() {
         <ul className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {REELS.map((reel) => (
             <li key={reel.id}>
-              <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-ink">
+              <div
+                className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-ink"
+                onMouseEnter={() => enter(reel.id)}
+                onMouseLeave={() => leave(reel.id)}
+              >
                 {playing === reel.id ? (
                   <iframe
                     src={`https://www.instagram.com/reel/${reel.id}/embed/`}
@@ -84,6 +122,8 @@ export function Reels() {
                   <button
                     type="button"
                     onClick={() => setPlaying(reel.id)}
+                    onFocus={() => enter(reel.id)}
+                    onBlur={() => leave(reel.id)}
                     aria-label={`Play: ${reel.caption}`}
                     className="group absolute inset-0 h-full w-full"
                   >
@@ -94,6 +134,22 @@ export function Reels() {
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                     />
+                    {hovered === reel.id && !stillsOnly && (
+                      <video
+                        // Keyed so a second hover starts the clip over rather
+                        // than resuming wherever the cursor left it.
+                        key={reel.id}
+                        src={`/reels/${reel.id}.mp4`}
+                        poster={`/reels/${reel.id}.webp`}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="none"
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    )}
                     <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                     <span className="absolute inset-0 flex items-center justify-center">
                       <span className="flex h-16 w-16 items-center justify-center rounded-full border border-paper/70 bg-black/35 backdrop-blur-sm transition-colors duration-300 group-hover:bg-paper group-hover:text-ink">
@@ -115,7 +171,8 @@ export function Reels() {
         </ul>
 
         <p className="mt-8 text-xs text-paper/35">
-          Videos load from Instagram only when you press play.{" "}
+          Point at a card for a silent preview; the full reel loads from
+          Instagram only when you press play.{" "}
           <Link href="/contact" className="underline-offset-4 hover:text-paper/60 hover:underline">
             Ask us about any of these
           </Link>
