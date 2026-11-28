@@ -9,6 +9,7 @@ import { NAV_LINKS, CONTACT } from "@/lib/constants";
 import { WhatsAppIcon } from "@/components/brand/contact-icons";
 import { cn } from "@/lib/utils";
 import { SITE_WIDTH } from "@/components/ui/container";
+import { HeaderSearch } from "@/components/layout/header-search";
 
 export function Header() {
   const pathname = usePathname();
@@ -73,7 +74,8 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
+          <HeaderSearch />
           <a
             href={CONTACT.whatsapp}
             target="_blank"

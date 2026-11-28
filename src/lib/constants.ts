@@ -121,6 +121,11 @@ export const FEATURED_PINNED: string[] = [
   // The user wants the Phuket Town hotel lease carried on the front page,
   // so it is pinned rather than left to fall off as newer listings arrive.
   "phuket-town-hotel-lease-700k",
+  // Anocha's 15.9M four-bedroom in Phuket Town (Notion calls it PHC-007
+  // "Anocha prop"; it has been on the site as CT01 since 1 July). Featured
+  // already, but 13th of 25 by date, so it never reached the eight the
+  // homepage shows — pinned in BT13's place at the user's request.
+  "luxury-pool-villa-phuket-town-ct01",
 ];
 
 export interface AreaInfo {

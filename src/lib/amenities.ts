@@ -30,14 +30,28 @@ export type AmenityFlag =
   | "gated"
   | "beach"
   | "sea-view"
-  | "mountain-view";
+  | "mountain-view"
+  | "short-term";
 
 /** The flags offered in the filter bar, in the order they appear there. */
 export const FILTERABLE_AMENITIES: { flag: AmenityFlag; label: string }[] = [
   { flag: "pool", label: "Private pool" },
   { flag: "furnished", label: "Furnished" },
   { flag: "pets", label: "Pets OK" },
+  { flag: "short-term", label: "Short term" },
 ];
+
+/**
+ * Words the search box should match for a flag, on top of the slug itself.
+ * The browser never sees descriptions (`stripToCardFields`), so a listing that
+ * says "short-term stays welcome" only in its description was invisible to a
+ * search for "short term" — the flag carries that text to the browser instead.
+ */
+export const AMENITY_SEARCH_WORDS: Partial<Record<AmenityFlag, string>> = {
+  "short-term": "short term shortterm monthly",
+  pool: "private pool",
+  pets: "pet pets friendly",
+};
 
 const RULES: { flag: AmenityFlag; test: RegExp; not?: RegExp }[] = [
   // "Pool villa" counts: the pool is the unit's own. A communal pool or "pool
@@ -51,6 +65,13 @@ const RULES: { flag: AmenityFlag; test: RegExp; not?: RegExp }[] = [
   { flag: "beach", test: /\b(walk(ing)? (distance )?to [a-z ]{0,14}beach|minutes? (walk|from|to) [a-z ]{0,14}beach|near [a-z ]{0,14}beach|beachfront|beach front)\b/ },
   { flag: "sea-view", test: /\b(sea[- ]view|seaview|ocean view|sea views)\b/ },
   { flag: "mountain-view", test: /\b(mountain view|hill view|mountain views)\b/ },
+  // Anything shorter than a 12-month lease: "short-term", nightly / daily
+  // rates, or an explicit 1-6 month price. "Only 1 year lease" alone is not.
+  {
+    flag: "short-term",
+    test: /(short[- ]?term|short stays?|\bnightly\b|per night|\/night|daily rental|daily rate|\b[1-6]\s*[-–]\s*[1-9]\s*months?\b|\b[1-6]\s*months?\s*(contract|lease|rental|minimum|stay)|\(\s*[1-6]\s*months?\s*\)|\b[1-6]\s*months?:)/,
+    not: /\b(no short[- ]?term|short[- ]?term not (accepted|available|allowed))\b/,
+  },
 ];
 
 /** Title + description + features, lowercased once per listing. */

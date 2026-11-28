@@ -13,7 +13,13 @@
  * Old links with ?area=… keep working — the query is simply read in the browser.
  */
 import { normalizePropertyType } from "./property-type-pages";
-import { FILTERABLE_AMENITIES, hasAmenity, type AmenityFlag } from "./amenities";
+import {
+  AMENITY_SEARCH_WORDS,
+  FILTERABLE_AMENITIES,
+  deriveAmenities,
+  hasAmenity,
+  type AmenityFlag,
+} from "./amenities";
 import type { Property } from "./types";
 
 type Sort = "newest" | "price-asc" | "price-desc";
@@ -42,6 +48,22 @@ function amenityList(v: string | null): AmenityFlag[] | undefined {
     .map((s) => s.trim())
     .filter((s): s is AmenityFlag => KNOWN_AMENITIES.has(s as AmenityFlag));
   return out.length ? out : undefined;
+}
+
+/**
+ * Lowercased words, split on anything that is not a letter or a digit.
+ *
+ * The text search used to be a plain substring match on title + area +
+ * reference, which matched inside words: "d condo" — the biggest project on
+ * the books — also returned every "1-Bed Condo", because "bed condo" contains
+ * it. Matching whole words, with each search term allowed to be a prefix of
+ * one, keeps "annara", "raw" and "CND-232" working and drops the accidents.
+ */
+function words(s: string): string[] {
+  return s
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
 }
 
 function num(v: string | null): number | undefined {
@@ -104,13 +126,28 @@ export function applyListingFilters(
   if (f.maxPrice != null)
     out = out.filter((p) => effectivePrice(p, listingType) <= f.maxPrice!);
   if (f.query) {
-    const q = f.query.toLowerCase();
-    out = out.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.area_slug.toLowerCase().includes(q) ||
-        (p.reference ?? "").toLowerCase().includes(q),
-    );
+    const terms = words(f.query);
+    if (terms.length > 0) {
+      out = out.filter((p) => {
+        // Amenity flags ride along (descriptions never reach the browser), so
+        // "short term" finds a listing that says so only in its description.
+        const flags = (p.amenities ?? deriveAmenities(p))
+          .map((a) => `${a} ${AMENITY_SEARCH_WORDS[a] ?? ""}`)
+          .join(" ");
+        const haystack = words(
+          `${p.title} ${p.area_slug} ${p.reference ?? ""} ${flags}`,
+        );
+        return terms.every((t) =>
+          // A term of one or two characters has to BE a word, not start one:
+          // the "d" of "d condo" otherwise pulls in every Decorated and
+          // Downtown. Three characters or more may be a prefix, so "raw"
+          // still finds Rawai and "ann" finds Annara.
+          t.length <= 2
+            ? haystack.includes(t)
+            : haystack.some((w) => w.startsWith(t)),
+        );
+      });
+    }
   }
   if (f.sort === "price-asc")
     out = [...out].sort((a, b) => effectivePrice(a, listingType) - effectivePrice(b, listingType));
