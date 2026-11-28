@@ -20,21 +20,24 @@ import { CONTACT } from "@/lib/constants";
  * reaches Instagram until a visitor chooses to watch, which also keeps the
  * page free of third-party cookies by default.
  */
-const REELS: { id: string; caption: string; alt: string }[] = [
+const REELS: { id: string; caption: string; alt: string; href: string }[] = [
   {
     id: "DbAIW7jxjb8",
-    caption: "Phuket City · private lift",
-    alt: "Reel: a Phuket City home with a private lift, ten minutes from Royal Phuket Marina",
+    caption: "Phuket Town · private lift · ฿15.9M",
+    alt: "Reel: a Phuket Town home with a private lift, four bedrooms over three storeys",
+    href: "/properties/luxury-pool-villa-phuket-town-ct01",
   },
   {
     id: "DbDoY6MBWXO",
-    caption: "Pool villa in Thalang · ฿12.9M",
-    alt: "Reel: a 12.9 million baht pool villa in Thalang",
+    caption: "Pool villa near UWC, Thalang · ฿12.9M",
+    alt: "Reel: a 12.9 million baht brand-new pool villa in Thalang, three minutes from UWC",
+    href: "/properties/thalang-brand-new-pool-villa-3-bed-near-uwc-12-9m",
   },
   {
     id: "DZv8shgpjO-",
-    caption: "Golf course view in Kathu",
-    alt: "Reel: a golf course view home in Kathu, two units left",
+    caption: "Lake & golf view in Kathu · ฿55M",
+    alt: "Reel: a four-bedroom pool villa in Kathu with lake and golf course views",
+    href: "/properties/kathu-lake-golf-course-view-pool-villa-4-bed-55m",
   },
 ];
 
@@ -100,7 +103,13 @@ export function Reels() {
                   </button>
                 )}
               </div>
-              <p className="mt-4 text-sm text-paper/70">{reel.caption}</p>
+              <Link
+                href={reel.href}
+                className="mt-4 inline-flex items-center gap-1.5 text-sm text-paper/70 transition-colors hover:text-paper"
+              >
+                {reel.caption}
+                <span aria-hidden="true">→</span>
+              </Link>
             </li>
           ))}
         </ul>
