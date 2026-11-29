@@ -58,15 +58,23 @@ function ConsultantPortrait() {
   );
 }
 
+/**
+ * Two paragraphs, side by side once there is room for them.
+ *
+ * One column capped at a readable measure left a hole in the middle of the
+ * band on a wide screen — all the words crowded left, the portrait far off
+ * to the right. Setting them in two columns fills that width without
+ * stretching any line past the ~65 characters the eye can track.
+ */
 function ConsultantIntro() {
   return (
-    <div className="mt-7 max-w-xl space-y-4 text-[1.0rem] leading-relaxed text-paper/75">
-      <p>
+    <div className="mt-7 grid gap-x-12 gap-y-4 text-[1.0rem] leading-relaxed text-paper/75 xl:grid-cols-2">
+      <p className="max-w-[34rem]">
         I&apos;m Thanya, a Thai property consultant fluent in both Thai and
         English. Having lived and worked in Phuket, I&apos;ve come to know the
         island, its different neighbourhoods, and what makes each area unique.
       </p>
-      <p>
+      <p className="max-w-[34rem]">
         Whether you&apos;re looking to rent, buy, invest, or find a home to
         enjoy life in Phuket, I&apos;d love to help you find the right place. I
         believe in making the process personal, straightforward, and as
@@ -86,9 +94,12 @@ export function CtaBand({
   signature = false,
 }: { image?: string; signature?: boolean } = {}) {
   const copy = (
-    <div className="max-w-2xl">
+    // With the signature the left column has the whole band to itself, so it
+    // is let out to the full width and each block sets its own measure;
+    // capped at 2xl it bunched everything against the left edge.
+    <div className={signature ? "" : "max-w-2xl"}>
       <p className="kicker text-paper/70">Let&apos;s talk</p>
-      <h2 className="display-caps mt-5 text-[2rem] text-paper sm:text-[3.2rem]">
+      <h2 className="display-caps mt-5 max-w-2xl text-[2rem] text-paper sm:text-[3.2rem]">
         Ready to find your Phuket home?
       </h2>
       {signature ? (
@@ -97,7 +108,7 @@ export function CtaBand({
           {/* The band keeps its promise, but in the voice of the person who
               makes it — "our advisors" sat badly against "I'm Thanya" two
               lines above. */}
-          <p className="mt-6 max-w-xl text-lg text-paper/75">
+          <p className="mt-7 max-w-3xl text-lg text-paper/75">
             Tell me what you&apos;re looking for and I&apos;ll put a shortlist
             together — usually within 24 hours.
           </p>

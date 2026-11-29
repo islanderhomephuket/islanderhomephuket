@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Play, Volume2, VolumeX } from "lucide-react";
 import { Container } from "@/components/ui/container";
+import { Reveal } from "@/components/ui/reveal";
 import { CONTACT } from "@/lib/constants";
 
 /**
@@ -143,29 +144,36 @@ export function Reels() {
   return (
     <section className="bg-charcoal py-24 sm:py-32">
       <Container>
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-paper/25" />
-              <p className="kicker">On the island</p>
+        <Reveal>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-paper/25" />
+                <p className="kicker">On the island</p>
+              </div>
+              <h2 className="display-caps mt-5 text-[2rem] text-paper sm:text-[2.6rem]">
+                Walk through with us
+              </h2>
             </div>
-            <h2 className="display-caps mt-5 text-[2rem] text-paper sm:text-[2.6rem]">
-              Walk through with us
-            </h2>
+            <a
+              href={CONTACT.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-paper/70 transition-colors hover:text-paper"
+            >
+              More on Instagram →
+            </a>
           </div>
-          <a
-            href={CONTACT.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-paper/70 transition-colors hover:text-paper"
-          >
-            More on Instagram →
-          </a>
-        </div>
+        </Reveal>
 
         <ul className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {REELS.map((reel) => (
+          {REELS.map((reel, i) => (
             <li key={reel.id}>
+              {/* The three cards come in one after another rather than all
+                  at once; they sit side by side, so the stagger is a delay,
+                  not a separate trigger. The wrapper goes inside the <li>
+                  because a <div> is not allowed as a child of <ul>. */}
+              <Reveal delay={120 + i * 130}>
               <div
                 className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-ink"
                 onMouseEnter={() => enter(reel.id)}
@@ -242,6 +250,7 @@ export function Reels() {
                 {reel.caption}
                 <span aria-hidden="true">→</span>
               </Link>
+              </Reveal>
             </li>
           ))}
         </ul>

@@ -7,6 +7,7 @@ import { PhuketGuidePreview } from "@/components/home/phuket-guide-preview";
 import { CtaBand } from "@/components/home/cta-band";
 import { Reels } from "@/components/home/reels";
 import { Container } from "@/components/ui/container";
+import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ZoneCard } from "@/components/property/zone-card";
 import { BlogCard } from "@/components/blog/blog-card";
@@ -129,22 +130,32 @@ export default async function HomePage() {
       {posts.length > 0 && (
         <section className="bg-charcoal py-24 sm:py-32">
           <Container>
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <SectionHeading
-                kicker="The Journal"
-                title="Insights & island guides"
-                description="Market intelligence, buying guides and lifestyle stories from the Islander Home team."
-              />
-              <Link
-                href="/blog"
-                className="shrink-0 text-sm font-semibold uppercase tracking-[0.18em] text-paper/60 transition-colors hover:text-paper"
-              >
-                All articles →
-              </Link>
-            </div>
+            <Reveal>
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <SectionHeading
+                  kicker="The Journal"
+                  title="Insights & island guides"
+                  description="Market intelligence, buying guides and lifestyle stories from the Islander Home team."
+                />
+                <Link
+                  href="/blog"
+                  className="shrink-0 text-sm font-semibold uppercase tracking-[0.18em] text-paper/60 transition-colors hover:text-paper"
+                >
+                  All articles →
+                </Link>
+              </div>
+            </Reveal>
             <div className="mt-14 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-              {posts.slice(0, 3).map((post) => (
-                <BlogCard key={post.id} post={post} />
+              {posts.slice(0, 3).map((post, i) => (
+                // The wrapper becomes the grid cell, so it has to carry the
+                // full height the cards used to stretch to on their own.
+                <Reveal
+                  key={post.id}
+                  delay={120 + i * 130}
+                  className="flex h-full flex-col [&>*]:flex-1"
+                >
+                  <BlogCard post={post} />
+                </Reveal>
               ))}
             </div>
           </Container>
