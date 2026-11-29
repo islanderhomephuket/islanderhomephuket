@@ -27,24 +27,34 @@ import { CONTACT } from "@/lib/constants";
  * that is only requested once someone actually points at a card. Clicking
  * still swaps in the real reel, with its sound and its comments.
  */
-const REELS: { id: string; caption: string; alt: string; href: string }[] = [
+const REELS: {
+  id: string;
+  /** Instagram serves a grid post and a reel from different embed paths. */
+  kind: "reel" | "p";
+  caption: string;
+  alt: string;
+  href: string;
+}[] = [
   {
     id: "DbAIW7jxjb8",
+    kind: "reel",
     caption: "Phuket Town · private lift · ฿15.9M",
     alt: "Reel: a Phuket Town home with a private lift, four bedrooms over three storeys",
     href: "/properties/luxury-pool-villa-phuket-town-ct01",
   },
   {
     id: "DbDoY6MBWXO",
+    kind: "reel",
     caption: "Pool villa near UWC, Thalang · ฿12.9M",
     alt: "Reel: a 12.9 million baht brand-new pool villa in Thalang, three minutes from UWC",
     href: "/properties/thalang-brand-new-pool-villa-3-bed-near-uwc-12-9m",
   },
   {
-    id: "DZv8shgpjO-",
-    caption: "Lake & golf view in Kathu · ฿55M",
-    alt: "Reel: a four-bedroom pool villa in Kathu with lake and golf course views",
-    href: "/properties/kathu-lake-golf-course-view-pool-villa-4-bed-55m",
+    id: "DdTs420NTFb",
+    kind: "p",
+    caption: "Lakefront villa in Cherng Talay · ฿48.5M",
+    alt: "Reel: a lakefront pool villa in Cherng Talay, full-height glass onto the water",
+    href: "/properties/cherngtalay-lakefront-pool-villa-485m",
   },
 ];
 
@@ -163,7 +173,7 @@ export function Reels() {
               >
                 {playing === reel.id ? (
                   <iframe
-                    src={`https://www.instagram.com/reel/${reel.id}/embed/`}
+                    src={`https://www.instagram.com/${reel.kind}/${reel.id}/embed/`}
                     title={reel.alt}
                     allow="autoplay; encrypted-media; picture-in-picture"
                     allowFullScreen
