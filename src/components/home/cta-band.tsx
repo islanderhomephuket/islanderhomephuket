@@ -37,7 +37,7 @@ function ConsultantSignature() {
         sizes="(max-width: 1024px) 75vw, 400px"
         className="w-full max-w-[18rem] rounded-2xl sm:max-w-[21rem] lg:max-w-none"
       />
-      <figcaption className="mt-7 max-w-[22rem]">
+      <figcaption className="mt-7">
         <p className="font-display text-xl font-semibold leading-snug tracking-[0.01em] text-paper">
           Thanawadee (Thanya) Wigg
         </p>
@@ -46,8 +46,16 @@ function ConsultantSignature() {
           Phuket Property Consultant
         </p>
         <p className="mt-4 text-[0.95rem] leading-relaxed text-paper/70">
-          Local insight, personal service, and a better way to find property in
-          Phuket — from the first viewing to the keys.
+          I&apos;m Thanya, a Thai property consultant fluent in both Thai and
+          English. Having lived and worked in Phuket, I&apos;ve come to know
+          the island, its different neighbourhoods, and what makes each area
+          unique.
+        </p>
+        <p className="mt-4 text-[0.95rem] leading-relaxed text-paper/70">
+          Whether you&apos;re looking to rent, buy, invest, or find a home to
+          enjoy life in Phuket, I&apos;d love to help you find the right place.
+          I believe in making the process personal, straightforward, and as
+          stress-free as possible.
         </p>
       </figcaption>
     </figure>
