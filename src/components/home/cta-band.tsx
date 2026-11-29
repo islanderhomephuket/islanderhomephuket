@@ -3,6 +3,7 @@ import { CONTACT } from "@/lib/constants";
 import { WhatsAppIcon, LineIcon } from "@/components/brand/contact-icons";
 import { ButtonLink } from "@/components/ui/button";
 import { SITE_WIDTH } from "@/components/ui/container";
+import { Reveal } from "@/components/ui/reveal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -84,6 +85,53 @@ export function CtaBand({
   image,
   signature = false,
 }: { image?: string; signature?: boolean } = {}) {
+  const copy = (
+    <div className="max-w-2xl">
+      <p className="kicker text-paper/70">Let&apos;s talk</p>
+      <h2 className="display-caps mt-5 text-[2rem] text-paper sm:text-[3.2rem]">
+        Ready to find your Phuket home?
+      </h2>
+      {signature ? (
+        <>
+          <ConsultantIntro />
+          {/* The band keeps its promise, but in the voice of the person who
+              makes it — "our advisors" sat badly against "I'm Thanya" two
+              lines above. */}
+          <p className="mt-6 max-w-xl text-lg text-paper/75">
+            Tell me what you&apos;re looking for and I&apos;ll put a shortlist
+            together — usually within 24 hours.
+          </p>
+        </>
+      ) : (
+        <p className="mt-5 text-lg text-paper/75">
+          Tell us what you&apos;re looking for and our advisors will curate a
+          shortlist for you — usually within 24 hours.
+        </p>
+      )}
+      <div className="mt-9 flex flex-wrap gap-4">
+        <ButtonLink href="/contact" variant="gold" size="lg">
+          Make an Enquiry
+        </ButtonLink>
+        <a
+          href={CONTACT.whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-14 items-center justify-center gap-2 rounded-full border border-paper/30 px-8 text-sm font-semibold uppercase tracking-[0.18em] text-paper transition-colors hover:border-paper hover:bg-paper/10"
+        >
+          <WhatsAppIcon className="h-5 w-5" /> WhatsApp
+        </a>
+        <a
+          href={CONTACT.line}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-14 items-center justify-center gap-2 rounded-full border border-paper/30 px-8 text-sm font-semibold uppercase tracking-[0.18em] text-paper transition-colors hover:border-paper hover:bg-paper/10"
+        >
+          <LineIcon className="h-5 w-5" /> LINE
+        </a>
+      </div>
+    </div>
+  );
+
   return (
     <section className="bg-ink px-2 py-6 sm:px-3">
       <div className="relative overflow-hidden rounded-[var(--radius-frame)] py-24 sm:py-32">
@@ -109,51 +157,15 @@ export function CtaBand({
               : "",
           )}
         >
-        <div className="max-w-2xl">
-          <p className="kicker text-paper/70">Let&apos;s talk</p>
-          <h2 className="display-caps mt-5 text-[2rem] text-paper sm:text-[3.2rem]">
-            Ready to find your Phuket home?
-          </h2>
-          {signature ? (
-            <>
-              <ConsultantIntro />
-              {/* The band keeps its promise, but in the voice of the person
-                  who makes it — "our advisors" sat badly against "I'm
-                  Thanya" two lines above. */}
-              <p className="mt-6 max-w-xl text-lg text-paper/75">
-                Tell me what you&apos;re looking for and I&apos;ll put a
-                shortlist together — usually within 24 hours.
-              </p>
-            </>
-          ) : (
-            <p className="mt-5 text-lg text-paper/75">
-              Tell us what you&apos;re looking for and our advisors will curate
-              a shortlist for you — usually within 24 hours.
-            </p>
-          )}
-          <div className="mt-9 flex flex-wrap gap-4">
-            <ButtonLink href="/contact" variant="gold" size="lg">
-              Make an Enquiry
-            </ButtonLink>
-            <a
-              href={CONTACT.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-14 items-center justify-center gap-2 rounded-full border border-paper/30 px-8 text-sm font-semibold uppercase tracking-[0.18em] text-paper transition-colors hover:border-paper hover:bg-paper/10"
-            >
-              <WhatsAppIcon className="h-5 w-5" /> WhatsApp
-            </a>
-            <a
-              href={CONTACT.line}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-14 items-center justify-center gap-2 rounded-full border border-paper/30 px-8 text-sm font-semibold uppercase tracking-[0.18em] text-paper transition-colors hover:border-paper hover:bg-paper/10"
-            >
-              <LineIcon className="h-5 w-5" /> LINE
-            </a>
-          </div>
-        </div>
-        {signature && <ConsultantPortrait />}
+        {/* Only the homepage band moves on scroll: the copy rises, then the
+            portrait slides in a fifth of a second behind it. The same band
+            on /about and on the blog is left alone. */}
+        {signature ? <Reveal>{copy}</Reveal> : copy}
+        {signature && (
+          <Reveal from="right" delay={220}>
+            <ConsultantPortrait />
+          </Reveal>
+        )}
         </div>
       </div>
       </div>

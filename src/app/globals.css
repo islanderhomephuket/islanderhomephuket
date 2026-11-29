@@ -139,6 +139,28 @@ h1, h2, h3, h4, .font-display {
 }
 .animate-fade-up { animation: fade-up 0.9s var(--ease-luxe) both; }
 
+/* Scroll reveal — see components/ui/reveal.tsx. The hidden state is served
+   with the page so nothing flashes in before the observer runs. */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.85s var(--ease-luxe),
+    transform 0.85s var(--ease-luxe);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal-right { transform: translateX(32px); }
+.reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-right {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 @keyframes slow-zoom {
   from { transform: scale(1.06); }
   to { transform: scale(1); }
