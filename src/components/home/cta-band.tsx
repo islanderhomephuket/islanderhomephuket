@@ -59,22 +59,22 @@ function ConsultantPortrait() {
 }
 
 /**
- * Two paragraphs, side by side once there is room for them.
+ * Two paragraphs, each running the full width of the column.
  *
- * One column capped at a readable measure left a hole in the middle of the
- * band on a wide screen — all the words crowded left, the portrait far off
- * to the right. Setting them in two columns fills that width without
- * stretching any line past the ~65 characters the eye can track.
+ * Capped at a readable measure they left a hole in the middle of the band on
+ * a wide screen; set in two columns they read as a split page, which the user
+ * did not want either. So the lines simply run long, out to where the
+ * portrait begins.
  */
 function ConsultantIntro() {
   return (
-    <div className="mt-7 grid gap-x-12 gap-y-4 text-[1.0rem] leading-relaxed text-paper/75 xl:grid-cols-2">
-      <p className="max-w-[34rem]">
+    <div className="mt-7 space-y-4 text-[1.0rem] leading-relaxed text-paper/75">
+      <p>
         I&apos;m Thanya, a Thai property consultant fluent in both Thai and
         English. Having lived and worked in Phuket, I&apos;ve come to know the
         island, its different neighbourhoods, and what makes each area unique.
       </p>
-      <p className="max-w-[34rem]">
+      <p>
         Whether you&apos;re looking to rent, buy, invest, or find a home to
         enjoy life in Phuket, I&apos;d love to help you find the right place. I
         believe in making the process personal, straightforward, and as
@@ -108,7 +108,7 @@ export function CtaBand({
           {/* The band keeps its promise, but in the voice of the person who
               makes it — "our advisors" sat badly against "I'm Thanya" two
               lines above. */}
-          <p className="mt-7 max-w-3xl text-lg text-paper/75">
+          <p className="mt-7 text-lg text-paper/75">
             Tell me what you&apos;re looking for and I&apos;ll put a shortlist
             together — usually within 24 hours.
           </p>
