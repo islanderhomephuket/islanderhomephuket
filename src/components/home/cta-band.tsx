@@ -21,6 +21,10 @@ import { cn } from "@/lib/utils";
  * the role and a line of copy stacked beneath it. No circle — a circular mask
  * cut the frame down to a head, and the point of this shot is that it is a
  * real one.
+ *
+ * The file is the studio shot at the resolution it arrived in, 1086x1448 and
+ * neither cropped nor scaled down, because the one it replaced was a 224 px
+ * cut the user found too small. 80 KB of WebP.
  */
 function ConsultantSignature() {
   return (
@@ -28,12 +32,12 @@ function ConsultantSignature() {
       <Image
         src="/team/thanya-wigg.webp"
         alt="Thanawadee (Thanya) Wigg, Phuket property consultant at Islander Home Phuket"
-        width={768}
-        height={1024}
-        sizes="(max-width: 1024px) 60vw, 320px"
-        className="w-full max-w-[16rem] rounded-2xl object-cover sm:max-w-[18rem] lg:max-w-[20rem]"
+        width={1086}
+        height={1448}
+        sizes="(max-width: 1024px) 75vw, 400px"
+        className="w-full max-w-[18rem] rounded-2xl sm:max-w-[21rem] lg:max-w-none"
       />
-      <figcaption className="mt-7 max-w-[20rem]">
+      <figcaption className="mt-7 max-w-[22rem]">
         <p className="font-display text-xl font-semibold leading-snug tracking-[0.01em] text-paper">
           Thanawadee (Thanya) Wigg
         </p>
@@ -80,7 +84,7 @@ export function CtaBand({
         <div
           className={cn(
             signature
-              ? "grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center lg:gap-16"
+              ? "grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-16"
               : "",
           )}
         >
