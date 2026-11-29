@@ -16,32 +16,34 @@ import { cn } from "@/lib/utils";
  * it into the band's right half, which until now held nothing but photograph,
  * and takes the portrait to 128 px.
  *
- * Still no box and no border: a hairline above on mobile, a vertical rule
- * beside it on desktop, and three lines of text. The portrait is a 224 px
- * circular cut of the studio shot from the business card, so 128 px is still
- * inside its real resolution.
+ * Fourth attempt, to the layout the user picked: the whole photograph in a
+ * rounded rectangle at its own 3:4, uncropped, with the name, a short rule,
+ * the role and a line of copy stacked beneath it. No circle — a circular mask
+ * cut the frame down to a head, and the point of this shot is that it is a
+ * real one.
  */
 function ConsultantSignature() {
   return (
-    <figure className="mt-12 flex max-w-sm items-center gap-6 border-t border-paper/15 pt-9 lg:mt-0 lg:max-w-none lg:flex-col lg:items-start lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+    <figure className="mt-12 border-t border-paper/15 pt-9 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
       <Image
         src="/team/thanya-wigg.webp"
         alt="Thanawadee (Thanya) Wigg, Phuket property consultant at Islander Home Phuket"
-        width={224}
-        height={224}
-        sizes="128px"
-        className="h-24 w-24 shrink-0 rounded-full object-cover sm:h-28 sm:w-28 lg:h-32 lg:w-32"
+        width={768}
+        height={1024}
+        sizes="(max-width: 1024px) 60vw, 320px"
+        className="w-full max-w-[16rem] rounded-2xl object-cover sm:max-w-[18rem] lg:max-w-[20rem]"
       />
-      <figcaption className="lg:mt-6">
-        <p className="font-display text-lg font-semibold leading-snug tracking-[0.01em] text-paper">
+      <figcaption className="mt-7 max-w-[20rem]">
+        <p className="font-display text-xl font-semibold leading-snug tracking-[0.01em] text-paper">
           Thanawadee (Thanya) Wigg
         </p>
-        <p className="mt-2 text-[0.64rem] font-medium uppercase tracking-[0.15em] text-paper/55">
+        <span className="mt-4 block h-px w-12 bg-paper/35" />
+        <p className="mt-4 text-[0.64rem] font-medium uppercase tracking-[0.15em] text-paper/55">
           Phuket Property Consultant
         </p>
-        <p className="mt-4 max-w-xs text-[0.95rem] leading-relaxed text-paper/70">
+        <p className="mt-4 text-[0.95rem] leading-relaxed text-paper/70">
           Local insight, personal service, and a better way to find property in
-          Phuket.
+          Phuket — from the first viewing to the keys.
         </p>
       </figcaption>
     </figure>
