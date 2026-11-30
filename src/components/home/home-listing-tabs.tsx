@@ -158,6 +158,7 @@ export function HomeListingTabs({
           properties={properties}
           emptyMessage={tab.empty}
           sixUpBelowWide
+          signature={active === "signature"}
         />
       </div>
 

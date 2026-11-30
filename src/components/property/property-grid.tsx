@@ -7,7 +7,10 @@ export function PropertyGrid({
   properties,
   emptyMessage = "No properties match your search. Try adjusting your filters.",
   sixUpBelowWide = false,
+  signature = false,
 }: {
+  /** Signature-style covers on every card. */
+  signature?: boolean;
   properties: Property[];
   emptyMessage?: string;
   /**
@@ -42,7 +45,7 @@ export function PropertyGrid({
       )}
     >
       {properties.map((p) => (
-        <PropertyCard key={p.id} property={p} />
+        <PropertyCard key={p.id} property={p} signature={signature} />
       ))}
     </div>
   );

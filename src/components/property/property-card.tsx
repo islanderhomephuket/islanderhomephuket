@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { BedDouble, Bath, Maximize, ArrowUpRight } from "lucide-react";
 import { isHotel, propertyPhrase } from "@/lib/seo";
+import { signatureCover } from "@/lib/signature";
 import type { Property } from "@/lib/types";
 import { AREAS } from "@/lib/constants";
 import { formatDateShort, formatRent, formatTHB } from "@/lib/utils";
@@ -9,7 +10,15 @@ import { Badge } from "@/components/ui/badge";
 
 const NEW_LISTING_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function PropertyCard({ property }: { property: Property }) {
+export function PropertyCard({
+  property,
+  signature = false,
+}: {
+  property: Property;
+  /** Homepage Signature cover: clean photo, big two-line headline. */
+  signature?: boolean;
+}) {
+  const sig = signature ? signatureCover(property) : null;
   const area = AREAS.find((a) => a.slug === property.area_slug);
   const isBoth = property.listing_type === "both";
   const isRent = property.listing_type === "rent";
@@ -21,7 +30,8 @@ export function PropertyCard({ property }: { property: Property }) {
   const priceSub = isBoth ? rentStr : null;
   const priceLabel = isRent ? "Rent" : isBoth ? "Sale / Rent" : "Price";
   const badgeLabel = isRent ? "For Rent" : isBoth ? "Sale / Rent" : "For Sale";
-  const cover = property.cover_image ?? "/properties/villa-1.webp";
+  const cover =
+    sig?.image ?? property.cover_image ?? "/properties/villa-1.webp";
   // "New" drops off by itself once the listing is a week old — nothing to
   // clear by hand. Pages revalidate hourly (or on POST /api/revalidate), so it can linger that long.
   const isNew =
@@ -44,7 +54,8 @@ export function PropertyCard({ property }: { property: Property }) {
       href={`/properties/${property.slug}`}
       className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-paper/10 bg-charcoal transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-paper/25"
     >
-      <div className="relative m-2 aspect-[4/3] overflow-hidden rounded-[1.1rem]">
+      {/* A size container, so the Signature headline scales with the card. */}
+      <div className="relative m-2 aspect-[4/3] overflow-hidden rounded-[1.1rem] [container-type:inline-size]">
         <Image
           src={cover}
           alt={propertyPhrase(property)}
@@ -54,6 +65,25 @@ export function PropertyCard({ property }: { property: Property }) {
         />
         {/* Keeps the badges readable over bright photography */}
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
+        {sig && !statusLabel && (
+          <>
+            <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-[5cqw] font-display uppercase text-white">
+              <p
+                data-signature="headline"
+                className="whitespace-pre text-[9.4cqw] font-extrabold leading-[1.02] tracking-tight"
+              >
+                {sig.headline}
+              </p>
+              <p
+                data-signature="sub"
+                className="mt-[2cqw] whitespace-nowrap text-[5.4cqw] font-semibold leading-none tracking-[0.16em] text-white/90"
+              >
+                {sig.action}
+              </p>
+            </div>
+          </>
+        )}
 
         <div className="absolute left-3.5 right-24 top-3.5 flex flex-wrap gap-2">
           {isNew && !statusLabel && (
@@ -62,8 +92,12 @@ export function PropertyCard({ property }: { property: Property }) {
               New
             </Badge>
           )}
-          <Badge tone="dark">{badgeLabel}</Badge>
-          {property.is_featured && <Badge tone="gold">Featured</Badge>}
+          {/* The Signature headline already says sale or rent, and the
+              section heading already says featured. */}
+          {!sig && <Badge tone="dark">{badgeLabel}</Badge>}
+          {!sig && property.is_featured && (
+            <Badge tone="gold">Featured</Badge>
+          )}
         </div>
         {property.reference && (
           <span className="absolute right-3.5 top-3.5 rounded-full border border-paper/20 bg-black/55 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-paper backdrop-blur-md">
