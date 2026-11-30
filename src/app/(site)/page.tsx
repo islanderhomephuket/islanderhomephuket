@@ -38,6 +38,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+/** Behind the enquiry band: the lakefront villa BTA-059, picked by the user. */
+const CTA_PHOTO = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/property-media/cherngtalay-lakefront-pool-villa-485m/14.jpg`;
+
 /** Featured listings become the hero's rotating photography + thumbnail rail. */
 function toSlides(properties: Property[]): HeroSlide[] {
   return properties
@@ -100,7 +103,7 @@ export default async function HomePage() {
 
       <Reels />
 
-      <CtaBand image={featured[0]?.cover_image} signature />
+      <CtaBand image={CTA_PHOTO} signature />
 
       {/* Areas */}
       <section className="relative isolate overflow-hidden bg-charcoal py-24 sm:py-32">
