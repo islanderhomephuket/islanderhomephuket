@@ -116,6 +116,8 @@ export const HERO_SLIDES: {
 export const HOME_TAB_COUNT = 8;
 
 export const FEATURED_PINNED: string[] = [
+  // Aceller sea-view corner resale (CND-395) - first Signature card at the user's request, 30/11/2026.
+  "chalong-aceller-condo-sea-view-corner-resale-3-1m",
   "kathu-dcondo-reef-short-term-condo-20k",
   "annara-luxury-pool-villa-cherng-talay-bt08",
   // The user wants the Phuket Town hotel lease carried on the front page,
