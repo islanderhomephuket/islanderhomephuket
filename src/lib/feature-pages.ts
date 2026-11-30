@@ -14,6 +14,7 @@
  * line wins over anything else in the copy.
  */
 
+import type { Intent } from "@/lib/seo";
 import type { Property } from "@/lib/types";
 
 const text = (p: Property) =>
@@ -33,8 +34,34 @@ export const isMonthlyRental = (p: Property) => {
 };
 
 
+const isHotel = (p: Property) => /hotel/i.test(p.property_type ?? "");
+
+// International schools named in listing copy (Nov 2026 stock): BISP/BIS,
+// UWC Thailand, HeadStart, QSI, Kajonkiet, KIS, BCIS, Lighthouse.
+const SCHOOL =
+  /international schools?|british international|\bbisp?\b|\buwc\b|head ?start|\bqsi\b|kajonkiet|\bbcis\b|\bkis\b|lighthouse (international )?school/;
+
+/** A rental whose listing names an international school nearby. */
+export const isNearSchool = (p: Property) => !isHotel(p) && SCHOOL.test(text(p));
+
+/** A house, villa or townhouse with room for a family: three bedrooms or more. */
+export const isFamilyHome = (p: Property) =>
+  /house|villa|townhouse/i.test(p.property_type ?? "") && (Number(p.bedrooms) || 0) >= 3;
+
+// "Freehold building on leasehold land" is a lease, not freehold. Those are
+// left out so every listing here really offers a freehold title.
+const LEASED_LAND =
+  /leasehold land|freehold (building|house|villa)?,? ?(on )?(developer )?leasehold|developer leasehold land/;
+
+/** For sale with a freehold title on offer (Thai name/company, or a foreign-quota condo). */
+export const isFreehold = (p: Property) => {
+  const t = text(p);
+  return !isHotel(p) && /freehold/.test(t) && !LEASED_LAND.test(t);
+};
+
 export interface FeaturePage {
-  slug: "monthly";
+  slug: "monthly" | "near-international-schools" | "family-homes" | "freehold";
+  intent: Intent;
   /** Breadcrumb / H1. */
   heading: string;
   /** Short name for links: "Monthly & short-term rentals". */
@@ -45,11 +72,35 @@ export interface FeaturePage {
 export const FEATURE_PAGES: FeaturePage[] = [
   {
     slug: "monthly",
+    intent: "rent",
     heading: "Monthly & Short-Term Rentals in Phuket",
     label: "Monthly & short-term rentals",
     match: isMonthlyRental,
   },
+  {
+    slug: "near-international-schools",
+    intent: "rent",
+    heading: "Homes for Rent Near International Schools in Phuket",
+    label: "Rentals near international schools",
+    match: isNearSchool,
+  },
+  {
+    slug: "family-homes",
+    intent: "rent",
+    heading: "Family Homes for Long-Term Rent in Phuket",
+    label: "Family homes, 3+ bedrooms",
+    match: isFamilyHome,
+  },
+  {
+    slug: "freehold",
+    intent: "buy",
+    heading: "Freehold Property for Sale in Phuket",
+    label: "Freehold property for sale",
+    match: isFreehold,
+  },
 ];
+
+export const featurePath = (f: FeaturePage) => `/${f.intent}/${f.slug}`;
 
 export const getFeaturePage = (slug: FeaturePage["slug"]) =>
   FEATURE_PAGES.find((f) => f.slug === slug)!;

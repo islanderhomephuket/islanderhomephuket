@@ -1,6 +1,7 @@
 /**
- * `/rent/monthly`, `/rent/pet-friendly` — rentals sharing a lease term or house
- * rule, across every area. See `src/lib/feature-pages.ts` for why they exist.
+ * `/rent/monthly`, `/rent/near-international-schools`, `/rent/family-homes`,
+ * `/buy/freehold`: listings sharing a lease term, location or title type,
+ * across every area. See `src/lib/feature-pages.ts` for why they exist.
  */
 
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { AREAS } from "@/lib/constants";
 import { getProperties } from "@/lib/data";
 import {
   FEATURE_PAGES,
+  featurePath,
   getFeaturePage,
   type FeaturePage,
 } from "@/lib/feature-pages";
@@ -27,13 +29,13 @@ import type { Property } from "@/lib/types";
 
 export async function featureProperties(slug: FeaturePage["slug"]): Promise<Property[]> {
   const f = getFeaturePage(slug);
-  return (await getProperties()).filter((p) => matchesIntent(p, "rent") && f.match(p));
+  return (await getProperties()).filter((p) => matchesIntent(p, f.intent) && f.match(p));
 }
 
 export async function featureMetadata(slug: FeaturePage["slug"]) {
   const f = getFeaturePage(slug);
   const properties = await featureProperties(slug);
-  const path = `/rent/${slug}`;
+  const path = featurePath(f);
   return {
     title: f.heading,
     description: `${f.heading}.`,
@@ -49,8 +51,11 @@ export async function featureMetadata(slug: FeaturePage["slug"]) {
 export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] }) {
   const f = getFeaturePage(slug);
   const properties = await featureProperties(slug);
-  const path = `/rent/${slug}`;
-  const range = priceRange(properties, "rent");
+  const path = featurePath(f);
+  const rent = f.intent === "rent";
+  const hub = rent ? { name: "Rent", path: "/rent" } : { name: "Buy", path: "/buy" };
+  const noun = rent ? ["rental", "rentals"] : ["property", "properties"];
+  const range = priceRange(properties, f.intent);
   const byArea = AREAS.map((area) => ({
     area,
     count: properties.filter((p) => p.area_slug === area.slug).length,
@@ -60,11 +65,11 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
 
   const breadcrumb = breadcrumbJsonLd([
     { name: "Home", path: "/" },
-    { name: "Rent", path: "/rent" },
+    hub,
     { name: f.label, path },
   ]);
   const itemList = listingItemListJsonLd(properties, f.heading, path);
-  const other = FEATURE_PAGES.filter((o) => o.slug !== slug);
+  const other = FEATURE_PAGES.filter((o) => o.slug !== slug && o.intent === f.intent);
 
   return (
     <>
@@ -86,8 +91,8 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
               Home
             </Link>
             <span>/</span>
-            <Link href="/rent" className="hover:text-gold">
-              Rent
+            <Link href={hub.path} className="hover:text-gold">
+              {hub.name}
             </Link>
             <span>/</span>
             <span className="text-paper/80">{f.label}</span>
@@ -96,7 +101,7 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
           <p className="mt-4 max-w-2xl text-paper/75">
             {properties.length > 0 ? (
               <>
-                {properties.length} {properties.length === 1 ? "rental" : "rentals"}{" "}
+                {properties.length} {properties.length === 1 ? noun[0] : noun[1]}{" "}
                 available{range ? `, ${range}` : ""}, across {byArea.length}{" "}
                 {byArea.length === 1 ? "area" : "areas"}.
               </>
@@ -114,7 +119,7 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
         <Container>
           <PropertyGrid
             properties={properties}
-            emptyMessage="No matching rentals at the moment."
+            emptyMessage={`No matching ${noun[1]} at the moment.`}
           />
 
           {byArea.length > 1 && (
@@ -124,10 +129,10 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
                 {byArea.map(({ area, count }) => (
                   <li key={area.slug}>
                     <Link
-                      href={`/rent/${area.slug}`}
+                      href={`/${f.intent}/${area.slug}`}
                       className="inline-block border border-sand px-4 py-2 text-sm text-paper/80 transition-colors hover:border-gold hover:text-gold"
                     >
-                      {area.name} rentals <span className="text-paper/40">· {count} here</span>
+                      {area.name} {rent ? "rentals" : "for sale"} <span className="text-paper/40">· {count} here</span>
                     </Link>
                   </li>
                 ))}
@@ -137,21 +142,37 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
 
           <div className="mt-12 flex flex-wrap gap-4">
             {other.map((o) => (
-              <ButtonLink key={o.slug} href={`/rent/${o.slug}`} variant="outline">
+              <ButtonLink key={o.slug} href={featurePath(o)} variant="outline">
                 {o.label}
               </ButtonLink>
             ))}
-            <ButtonLink href="/rent/pet-friendly" variant="outline">
-              Pet-friendly rentals
-            </ButtonLink>
-            <ButtonLink href="/rent" variant="outline">
-              All rentals in Phuket
-            </ButtonLink>
+            {rent ? (
+              <>
+                <ButtonLink href="/rent/pet-friendly" variant="outline">
+                  Pet-friendly rentals
+                </ButtonLink>
+                <ButtonLink href="/rent" variant="outline">
+                  All rentals in Phuket
+                </ButtonLink>
+              </>
+            ) : (
+              <>
+                <ButtonLink href="/buy/villas" variant="outline">
+                  Villas for sale
+                </ButtonLink>
+                <ButtonLink href="/buy/condos" variant="outline">
+                  Condos for sale
+                </ButtonLink>
+                <ButtonLink href="/buy" variant="outline">
+                  All property for sale
+                </ButtonLink>
+              </>
+            )}
           </div>
         </Container>
       </section>
 
-      <MoneyPageGuide path={path} properties={properties} rent />
+      <MoneyPageGuide path={path} properties={properties} rent={rent} />
     </>
   );
 }

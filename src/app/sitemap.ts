@@ -8,7 +8,7 @@ import {
 } from "@/lib/property-type-pages";
 import { allCombos, comboPath, comboProperties } from "@/lib/area-type-pages";
 import { PRICE_BAND_PAGES, isInPriceBand } from "@/lib/price-band-pages";
-import { FEATURE_PAGES } from "@/lib/feature-pages";
+import { FEATURE_PAGES, featurePath } from "@/lib/feature-pages";
 import { AMENITY_PAGES, isOnAmenityPage } from "@/lib/amenity-pages";
 
 /** Built at deploy time — see the note in (site)/layout.tsx on why there is no ISR. */
@@ -130,11 +130,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Lease-term / house-rule pages — /rent/monthly, /rent/pet-friendly.
   const featureRoutes = FEATURE_PAGES.map((f) => ({
     f,
-    count: properties.filter((p) => matchesIntent(p, "rent") && f.match(p)).length,
+    count: properties.filter((p) => matchesIntent(p, f.intent) && f.match(p)).length,
   }))
     .filter((x) => x.count >= INDEXABLE_MIN_LISTINGS)
     .map((x) => ({
-      url: `${base}/rent/${x.f.slug}`,
+      url: `${base}${featurePath(x.f)}`,
       lastModified: now,
       changeFrequency: "daily" as const,
       priority: 0.8,

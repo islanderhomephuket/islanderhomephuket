@@ -90,7 +90,7 @@ interface Guide {
   description: (s: Stats) => string;
   kicker: string;
   heading: string;
-  body: (s: Stats, rent: boolean) => React.ReactNode;
+  body: (s: Stats, rent: boolean, ps: Property[]) => React.ReactNode;
   faqs: (s: Stats, rent: boolean, ps: Property[]) => { q: string; a: React.ReactNode }[];
   /** Pre-filled WhatsApp message for the closing button. */
   ask: string;
@@ -214,7 +214,243 @@ const areaLine = (s: Stats, rent: boolean, limit = 6) =>
     </span>
   ));
 
+/** International schools by the name listings use for them, with where they are. */
+const SCHOOLS: { name: string; where: string; re: RegExp }[] = [
+  { name: "British International School (BISP)", where: "Koh Kaew", re: /british international|\bbisp?\b/ },
+  { name: "UWC Thailand", where: "Thalang", re: /\buwc\b/ },
+  { name: "HeadStart International School", where: "Kathu & Cherng Talay", re: /head ?start/ },
+  { name: "Kajonkiet International School", where: "Kathu & Thalang", re: /kajonkiet|\bkis\b/ },
+];
+
+const lower = (p: Property) =>
+  `${p.title} ${p.description ?? ""} ${(p.features ?? []).join(" ")}`.toLowerCase();
+
+const listingLinks = (ps: Property[], rent: boolean, limit = 8) =>
+  ps.slice(0, limit).map((p, i, arr) => (
+    <span key={p.slug}>
+      <A href={`/properties/${p.slug}`}>
+        {p.reference ?? p.title} ({Number(p.bedrooms) || "?"}-bed, {baht(Number(p.price), rent)})
+      </A>
+      {i < arr.length - 1 ? ", " : "."}
+    </span>
+  ));
+
+/** Move-in terms shared by the long-lease guides. Matches RENT_FAQS in faq.ts. */
+const LEASE_TERMS = (
+  <p>
+    How a long lease works here: the rent quoted is for a 12-month contract; you pay
+    two months&apos; rent as a refundable deposit plus the first month up front; our
+    commission is paid by the landlord, not by you. On most villa contracts the
+    landlord keeps the pool and garden serviced, while electricity, water and internet
+    are yours. Read{" "}
+    <A href="/blog/before-you-sign-a-lease-in-phuket">before you sign a lease in Phuket</A>.
+  </p>
+);
+
+const NEW_GUIDES: Record<string, Guide> = {
+  "/rent/near-international-schools": {
+    title: (s) =>
+      `Homes for Rent Near International Schools in Phuket: ${s.n} Houses, Villas & Condos`,
+    description: (s) =>
+      `${s.n} long-term rentals near BISP, UWC, HeadStart and Kajonkiet: ${baht(s.min, true)} to ${baht(s.max, true)} a month, mostly in Koh Kaew, Thalang and Kathu.`,
+    kicker: "Family renter's guide",
+    heading: "Renting near an international school in Phuket",
+    body: (s, _r, ps) => {
+      const groups = SCHOOLS.map((sc) => {
+        const list = ps.filter((p) => sc.re.test(lower(p)));
+        return { ...sc, list, median: median(prices(list)) };
+      }).filter((g) => g.list.length > 0);
+      return (
+        <>
+          <p>
+            These <strong>{s.n} rentals</strong> say in the listing which international
+            school is nearby, from {baht(s.min, true)} to {baht(s.max, true)} a month
+            (median {baht(s.median, true)}). By size: {bedsLine(s, true)}.
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            {groups.map((g) => (
+              <li key={g.name}>
+                <strong>{g.name}</strong>, {g.where}: {g.list.length}{" "}
+                {g.list.length === 1 ? "home" : "homes"}, median {baht(g.median, true)} a
+                month
+              </li>
+            ))}
+          </ul>
+          <p>Where they are: {areaLine(s, true)}</p>
+          <p>
+            The morning school run decides more than the house does. Koh Kaew estates sit
+            next to BISP, Thalang villas suit UWC, and Kathu and Phuket Town condos are
+            close to HeadStart and Kajonkiet. Most families sign in May to July, before the
+            August term, and that is when the good houses near BISP go first. For bigger
+            houses anywhere on the island, see{" "}
+            <A href="/rent/family-homes">family homes with 3+ bedrooms</A>.
+          </p>
+          {LEASE_TERMS}
+        </>
+      );
+    },
+    faqs: (s, _r, ps) => [
+      ...SCHOOLS.map((sc) => ({ sc, list: ps.filter((p) => sc.re.test(lower(p))) }))
+        .filter((x) => x.list.length > 0)
+        .slice(0, 3)
+        .map(({ sc, list }) => ({
+          q: `Which rentals are near ${sc.name}?`,
+          a: <>{list.length} on our current list: {listingLinks(list, true)}</>,
+        })),
+      {
+        q: "How much does a family house near an international school cost to rent?",
+        a: `On our list, ${s.byBeds
+          .filter((b) => b.beds >= 3)
+          .map((b) => `${b.beds} bedrooms ${baht(b.from, true)} to ${baht(b.to, true)} a month (${b.count})`)
+          .join("; ") || `from ${baht(s.min, true)} a month`}.`,
+      },
+      {
+        q: "When should we start looking before the school year?",
+        a: "Two to three months before you arrive. Owners rarely hold a house for longer than a few weeks, but starting early lets you see what comes up near your school and decide quickly when the right one appears.",
+      },
+    ],
+    ask: "Hi Islander Home, we're looking for a long-term rental near an international school in Phuket.",
+  },
+
+  "/rent/family-homes": {
+    title: (s) => `Long-Term House Rentals in Phuket: ${s.n} Family Homes with 3+ Bedrooms`,
+    description: (s) =>
+      `${s.n} houses and pool villas for long-term rent in Phuket with three or more bedrooms: ${baht(s.min, true)} to ${baht(s.max, true)} a month on a 12-month lease.`,
+    kicker: "Long-term renter's guide",
+    heading: "Renting a family home in Phuket long-term",
+    body: (s) => (
+      <>
+        <p>
+          We have <strong>{s.n} houses and villas</strong> with three or more bedrooms
+          for long-term rent, from {baht(s.min, true)} to {baht(s.max, true)} a month
+          (median {baht(s.median, true)}). {s.pools} have a pool. By size:{" "}
+          {bedsLine(s, true)}.
+        </p>
+        <p>Where they are: {areaLine(s, true, 8)}</p>
+        <p>
+          Families with children at school mostly choose Koh Kaew, Thalang and Kathu for the
+          school run (see <A href="/rent/near-international-schools">rentals near international schools</A>).
+          Chalong and Rawai give more house for the money and are close to the southern
+          beaches. Bang Tao costs the most, for the beach and the Laguna. Compare{" "}
+          <A href="/blog/phuket-rent-by-area-2026">Phuket rent by area</A>.
+        </p>
+        {LEASE_TERMS}
+      </>
+    ),
+    faqs: (s) => {
+      const three = s.byBeds.find((b) => b.beds === 3);
+      const four = s.byBeds.find((b) => b.beds === 4);
+      return [
+        {
+          q: "How much is it to rent a 3 or 4 bedroom house in Phuket long-term?",
+          a: `On our current list: ${[three && `3 bedrooms ${baht(three.from, true)} to ${baht(three.to, true)} a month (${three.count} homes)`, four && `4 bedrooms ${baht(four.from, true)} to ${baht(four.to, true)} (${four.count})`].filter(Boolean).join("; ")}. Rents are for a 12-month contract.`,
+        },
+        {
+          q: "Which area of Phuket is cheapest for a family house?",
+          a: `By median rent on our list: ${s.byArea
+            .filter((a) => a.count >= 3)
+            .sort((a, b) => a.median - b.median)
+            .map((a) => `${a.name} ${baht(a.median, true)}`)
+            .join(", ")}.`,
+        },
+        {
+          q: "Can I rent a family house for more than one year?",
+          a: "Yes. Contracts are written for 12 months and most owners are happy to renew, and a longer first term can be agreed at signing. Ask for the renewal rent to be written into the contract.",
+        },
+      ];
+    },
+    ask: "Hi Islander Home, we're looking for a family home to rent long-term in Phuket.",
+  },
+
+  "/buy/freehold": {
+    title: (s) => `Freehold Property for Sale in Phuket: ${s.n} Villas, Houses & Condos`,
+    description: (s) =>
+      `${s.n} Phuket properties offered with a freehold title: foreign-quota condos and chanote villas, ${baht(s.min, false)} to ${baht(s.max, false)}. Who can own what, explained.`,
+    kicker: "Buyer's guide",
+    heading: "Buying freehold in Phuket",
+    body: (s, _r, ps) => {
+      const condos = ps.filter((p) => /condo|apartment/i.test(p.property_type ?? ""));
+      const homes = ps.filter((p) => !/condo|apartment/i.test(p.property_type ?? ""));
+      const cp = prices(condos);
+      const hp = prices(homes);
+      return (
+        <>
+          <p>
+            These <strong>{s.n} properties</strong> are offered with a freehold title, from{" "}
+            {baht(s.min, false)} to {baht(s.max, false)}: {homes.length} villas and houses
+            {hp.length ? ` (${baht(hp[0], false)} to ${baht(hp[hp.length - 1], false)})` : ""} and{" "}
+            {condos.length} {condos.length === 1 ? "condo" : "condos"}
+            {cp.length ? ` (${baht(cp[0], false)} to ${baht(cp[cp.length - 1], false)})` : ""}.
+          </p>
+          <p>
+            <strong>Who can own it matters more than the word &ldquo;freehold&rdquo;.</strong>{" "}
+            A foreigner can own a condo freehold in their own name, as long as the building
+            stays within its 49% foreign quota and the money comes from abroad. Land is
+            different: a foreigner cannot hold a land title, so a freehold villa is bought in a
+            Thai spouse&apos;s name or by a genuine Thai company, or the buyer takes a registered
+            lease instead (often offered on the same villa). Company structures that rely on
+            nominee shareholders are illegal and are being actively investigated.
+          </p>
+          <p>
+            Where they are:{" "}
+            {s.byArea.map((a, i, arr) => (
+              <span key={a.slug}>
+                <A href={`/buy/${a.slug}`}>{a.name}</A> {a.count}
+                {i < arr.length - 1 ? ", " : "."}
+              </span>
+            ))}{" "}
+            The{" "}
+            <A href="/blog/buying-property-in-phuket-guide-for-foreigners">
+              foreign buyer&apos;s guide
+            </A>{" "}
+            covers title types, transfer costs and due diligence; we introduce an independent
+            Thai lawyer before you commit.
+          </p>
+        </>
+      );
+    },
+    faqs: (s, _r, ps) => {
+      const condos = ps.filter((p) => /condo|apartment/i.test(p.property_type ?? ""));
+      return [
+        {
+          q: "Can a foreigner buy freehold property in Phuket?",
+          a: (
+            <>
+              Yes, a condominium unit, in your own name, within the building&apos;s 49%
+              foreign quota.
+              {condos.length > 0 && <> On our list: {listingLinks(condos, false, 6)}</>} Land
+              and villas cannot be held freehold by a foreigner personally.
+            </>
+          ),
+        },
+        {
+          q: "What is a chanote?",
+          a: "The full freehold land title deed in Thailand, with the plot surveyed and marked on the ground. It is the strongest title and the one to look for; other documents give weaker rights. Your lawyer checks it at the Land Office before you pay a deposit.",
+        },
+        {
+          q: "Is freehold or leasehold better for a villa?",
+          a: (
+            <>
+              For a foreign buyer, a registered lease in your own name is usually the
+              straightforward choice; freehold land needs a Thai owner. Many sellers here offer
+              both. Compare the options in{" "}
+              <A href="/buy/villas">villas for sale in Phuket</A> and ask your lawyer which
+              suits you.
+            </>
+          ),
+        },
+        {
+          q: "How much does freehold property cost in Phuket?",
+          a: `On our current list, ${baht(s.min, false)} to ${baht(s.max, false)}, median ${baht(s.median, false)}.`,
+        },
+      ];
+    },
+    ask: "Hi Islander Home, I'm interested in freehold property for sale in Phuket.",
+  },
+};
+
 const GUIDES: Record<string, Guide> = {
+  ...NEW_GUIDES,
   "/rent/monthly": {
     title: (s) => `Monthly & Short-Term Rentals in Phuket: ${s.n} Condos, Houses & Villas`,
     description: (s) =>
@@ -444,7 +680,7 @@ const GUIDES: Record<string, Guide> = {
       `${s.n} villas for sale in Phuket from ${baht(s.min, false)} — 3 and 4 bedroom pool villas in Rawai, Bang Tao, Thalang, Chalong and more. Current asking prices.`,
     kicker: "Buyer's guide",
     heading: "Buying a pool villa in Phuket",
-    body: (s) => (
+    body: (s, _r, ps) => (
       <>
         <p>
           We have <strong>{s.n} villas for sale in Phuket</strong>, from{" "}
@@ -471,8 +707,21 @@ const GUIDES: Record<string, Guide> = {
           <A href="/blog/buying-property-in-phuket-guide-for-foreigners">
             foreign buyer&apos;s guide
           </A>{" "}
-          covers leasehold, freehold, taxes and due diligence.
+          covers leasehold, freehold, taxes and due diligence, and{" "}
+          <A href="/buy/freehold">freehold property for sale</A> lists the villas and condos
+          offered with a freehold title.
         </p>
+        {(() => {
+          const four = ps
+            .filter((p) => Number(p.bedrooms) === 4)
+            .sort((x, y) => Number(x.price) - Number(y.price));
+          return four.length > 0 ? (
+            <p>
+              <strong>4-bedroom villas for sale ({four.length}):</strong>{" "}
+              {listingLinks(four, false, 12)}
+            </p>
+          ) : null;
+        })()}
       </>
     ),
     faqs: (s) => {
@@ -662,7 +911,7 @@ export function MoneyPageGuide({
         <div className="max-w-3xl">
           <SectionHeading kicker={g.kicker} title={g.heading} />
           <div className="mt-6 space-y-4 text-sm leading-relaxed text-paper/75 sm:text-base">
-            {g.body(s, rent)}
+            {g.body(s, rent, properties)}
           </div>
 
           <h2 className="kicker mt-12 text-paper/80">Questions we get asked</h2>

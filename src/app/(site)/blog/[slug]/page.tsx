@@ -39,6 +39,12 @@ function listingLinks(title: string, html: string): { href: string; label: strin
   if (condo && sale) out.push({ href: "/buy/condos", label: "Condos for sale in Phuket" });
   if (/pets?|dog|cat-friendly/.test(t) && rent)
     out.unshift({ href: "/rent/pet-friendly", label: "Pet-friendly rentals" });
+  if (/foreigner|freehold|foreign quota|own property|ownership/.test(t) && sale)
+    out.unshift({ href: "/buy/freehold", label: "Freehold property for sale" });
+  if (/famil(y|ies)|children|kids|3[- ]bed|three[- ]bed|4[- ]bed|four[- ]bed/.test(t) && rent)
+    out.unshift({ href: "/rent/family-homes", label: "Family homes for long-term rent" });
+  if (/international school|bisp|\buwc\b|headstart|school run/.test(t) && rent)
+    out.unshift({ href: "/rent/near-international-schools", label: "Rentals near international schools" });
   if (/short[- ]term|monthly|by the month|digital nomad/.test(t) && rent)
     out.unshift({ href: "/rent/monthly", label: "Monthly & short-term rentals" });
   return out.slice(0, 4);
