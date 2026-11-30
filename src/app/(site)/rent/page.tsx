@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { FEATURE_PAGES, featurePath } from "@/lib/feature-pages";
+import { LISTED_FEATURE_PAGES, featurePath } from "@/lib/feature-pages";
 import { Suspense } from "react";
 import { PropertyListing } from "@/components/property/listing";
 import { TypeLinkRail } from "@/components/property/type-link-rail";
@@ -22,13 +22,13 @@ export default function RentPage() {
       <PropertyListing
         listingType="rent"
         title="Properties for Rent in Phuket"
-        subtitle="Settle into island life — handpicked long-term rentals, from beachside apartments to private-pool family villas."
+        subtitle="Settle into island life: handpicked homes on 12-month leases, from beachside apartments to private-pool family villas."
       />
       <section className="bg-ink pt-12">
         <Container>
-          <p className="kicker text-gold-light">Lease terms, families &amp; pets</p>
+          <p className="kicker text-gold-light">Long-term homes, families &amp; pets</p>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {FEATURE_PAGES.filter((f) => f.intent === "rent").map((f) => (
+            {LISTED_FEATURE_PAGES.filter((f) => f.intent === "rent").map((f) => (
               <li key={f.slug}>
                 <Link
                   href={featurePath(f)}

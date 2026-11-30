@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { FEATURE_PAGES, featurePath } from "@/lib/feature-pages";
+import { LISTED_FEATURE_PAGES, featurePath } from "@/lib/feature-pages";
 import { Suspense } from "react";
 import { PropertyListing } from "@/components/property/listing";
 import { AreaLinkRail } from "@/components/property/area-link-rail";
@@ -27,9 +27,9 @@ export default function BuyPage() {
       />
       <section className="bg-ink pt-12">
         <Container>
-          <p className="kicker text-gold-light">Ownership</p>
+          <p className="kicker text-gold-light">Luxury &amp; ownership</p>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {FEATURE_PAGES.filter((f) => f.intent === "buy").map((f) => (
+            {LISTED_FEATURE_PAGES.filter((f) => f.intent === "buy").map((f) => (
               <li key={f.slug}>
                 <Link href={featurePath(f)} className="inline-block border border-sand px-4 py-2 text-sm text-paper/80 transition-colors hover:border-gold hover:text-gold">
                   {f.label}

@@ -13,7 +13,7 @@ import { MoneyPageGuide, moneyPageMeta } from "@/components/property/money-page-
 import { AREAS } from "@/lib/constants";
 import { getProperties } from "@/lib/data";
 import {
-  FEATURE_PAGES,
+  LISTED_FEATURE_PAGES,
   featurePath,
   getFeaturePage,
   type FeaturePage,
@@ -42,7 +42,7 @@ export async function featureMetadata(slug: FeaturePage["slug"]) {
     ...moneyPageMeta(path, properties),
     alternates: { canonical: path },
     robots:
-      properties.length >= INDEXABLE_MIN_LISTINGS
+      f.indexable !== false && properties.length >= INDEXABLE_MIN_LISTINGS
         ? { index: true, follow: true }
         : { index: false, follow: true },
   };
@@ -69,7 +69,7 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
     { name: f.label, path },
   ]);
   const itemList = listingItemListJsonLd(properties, f.heading, path);
-  const other = FEATURE_PAGES.filter((o) => o.slug !== slug && o.intent === f.intent);
+  const other = LISTED_FEATURE_PAGES.filter((o) => o.slug !== slug && o.intent === f.intent);
 
   return (
     <>

@@ -14,6 +14,7 @@
  * line wins over anything else in the copy.
  */
 
+import { hasAmenity } from "@/lib/amenities";
 import type { Intent } from "@/lib/seo";
 import type { Property } from "@/lib/types";
 
@@ -59,9 +60,32 @@ export const isFreehold = (p: Property) => {
   return !isHotel(p) && /freehold/.test(t) && !LEASED_LAND.test(t);
 };
 
+/** A villa or house for sale at ฿20M and above. Hotels, land and condos are left out. */
+export const LUXURY_MIN_PRICE = 20_000_000;
+export const isLuxuryVilla = (p: Property) =>
+  /villa|house/i.test(p.property_type ?? "") &&
+  !/townhouse/i.test(p.property_type ?? "") &&
+  (Number(p.price) || 0) >= LUXURY_MIN_PRICE;
+
+/** For sale with a sea view in the listing's own words (same rule as the sea-view filter flag). */
+export const isSeaViewSale = (p: Property) =>
+  !isHotel(p) && !/land/i.test(p.property_type ?? "") && hasAmenity(p, "sea-view");
+
 export interface FeaturePage {
-  slug: "monthly" | "near-international-schools" | "family-homes" | "freehold";
+  slug:
+    | "monthly"
+    | "near-international-schools"
+    | "family-homes"
+    | "freehold"
+    | "luxury-villas"
+    | "sea-view";
   intent: Intent;
+  /**
+   * false keeps the page reachable but out of search, the sitemap and the
+   * site's own link rails. /rent/monthly since 30 Nov 2026: the owner wants
+   * long-term tenants and buyers, not short-stay enquiries.
+   */
+  indexable?: boolean;
   /** Breadcrumb / H1. */
   heading: string;
   /** Short name for links: "Monthly & short-term rentals". */
@@ -73,6 +97,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
   {
     slug: "monthly",
     intent: "rent",
+    indexable: false,
     heading: "Monthly & Short-Term Rentals in Phuket",
     label: "Monthly & short-term rentals",
     match: isMonthlyRental,
@@ -98,7 +123,24 @@ export const FEATURE_PAGES: FeaturePage[] = [
     label: "Freehold property for sale",
     match: isFreehold,
   },
+  {
+    slug: "luxury-villas",
+    intent: "buy",
+    heading: "Luxury Villas for Sale in Phuket",
+    label: "Luxury villas, ฿20M+",
+    match: isLuxuryVilla,
+  },
+  {
+    slug: "sea-view",
+    intent: "buy",
+    heading: "Sea-View Property for Sale in Phuket",
+    label: "Sea-view property for sale",
+    match: isSeaViewSale,
+  },
 ];
+
+/** The pages the site links to and submits for search. */
+export const LISTED_FEATURE_PAGES = FEATURE_PAGES.filter((f) => f.indexable !== false);
 
 export const featurePath = (f: FeaturePage) => `/${f.intent}/${f.slug}`;
 

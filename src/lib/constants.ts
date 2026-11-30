@@ -118,7 +118,10 @@ export const HOME_TAB_COUNT = 8;
 export const FEATURED_PINNED: string[] = [
   // Aceller sea-view corner resale (CND-395) - first Signature card at the user's request, 30/11/2026.
   "chalong-aceller-condo-sea-view-corner-resale-3-1m",
-  "kathu-dcondo-reef-short-term-condo-20k",
+  // Vimannaya, Nai Harn (RW-21, ฿40.8M) in place of the D Condo Reef short-term
+  // card: on 30/11/2026 the user asked for luxury buyers and long-term tenants,
+  // not short-stay enquiries.
+  "vimannaya-residence-nai-harn-rw-21",
   "annara-luxury-pool-villa-cherng-talay-bt08",
   // The user wants the Phuket Town hotel lease carried on the front page,
   // so it is pinned rather than left to fall off as newer listings arrive.

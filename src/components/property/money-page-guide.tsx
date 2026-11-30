@@ -362,6 +362,147 @@ const NEW_GUIDES: Record<string, Guide> = {
     ask: "Hi Islander Home, we're looking for a family home to rent long-term in Phuket.",
   },
 
+  "/buy/luxury-villas": {
+    title: (s) => `Luxury Villas for Sale in Phuket: ${s.n} Pool Villas from ${baht(s.min, false)}`,
+    description: (s) =>
+      `${s.n} luxury pool villas for sale in Phuket, ${baht(s.min, false)} to ${baht(s.max, false)}, in Bang Tao, Laguna, Nai Harn, Rawai and more. Current asking prices.`,
+    kicker: "Buyer's guide",
+    heading: "Buying a luxury villa in Phuket",
+    body: (s, _r, ps) => {
+      const over = (m: number) => ps.filter((p) => Number(p.price) >= m * 1_000_000).length;
+      const top = [...ps].sort((a, b) => Number(b.price) - Number(a.price));
+      return (
+        <>
+          <p>
+            We have <strong>{s.n} villas for sale at {baht(20_000_000, false)} and above</strong>,
+            up to {baht(s.max, false)} (median {baht(s.median, false)}): {over(30)} above{" "}
+            {baht(30_000_000, false)} and {over(50)} above {baht(50_000_000, false)}.{" "}
+            {s.pools} have a private pool. By size: {bedsLine(s, false)}.
+          </p>
+          <p>
+            Where they are:{" "}
+            {s.byArea.map((a, i, arr) => (
+              <span key={a.slug}>
+                <A href={`/buy/${a.slug}/villas`}>{a.name}</A> {a.count} (median{" "}
+                {baht(a.median, false)}){i < arr.length - 1 ? ", " : "."}
+              </span>
+            ))}{" "}
+            Bang Tao and the Laguna side of Cherng Talay carry the island&apos;s best-known
+            estates, close to the beach clubs and Laguna golf; Nai Harn and Rawai offer
+            larger plots, hillside sea views and the quieter south.
+          </p>
+          <p>
+            <strong>The most valuable on our list:</strong> {listingLinks(top, false, 8)}
+          </p>
+          <p>
+            A foreigner cannot hold the land in their own name, so most villas at this level
+            are bought on a registered lease, and some sellers also offer a Thai-company or
+            freehold title (see <A href="/buy/freehold">freehold property</A> and{" "}
+            <A href="/buy/sea-view">sea-view property</A>). The{" "}
+            <A href="/blog/buying-property-in-phuket-guide-for-foreigners">
+              foreign buyer&apos;s guide
+            </A>{" "}
+            covers title, taxes and due diligence. Viewings are private and arranged around
+            your dates; we introduce an independent Thai lawyer before you commit.
+          </p>
+        </>
+      );
+    },
+    faqs: (s, _r, ps) => {
+      const five = ps.filter((p) => Number(p.bedrooms) >= 5);
+      return [
+        {
+          q: "How much does a luxury villa in Phuket cost?",
+          a: `On our current list, ${baht(s.min, false)} to ${baht(s.max, false)}, median ${baht(s.median, false)}. ${s.byBeds
+            .map((b) => `${b.beds}-bedroom ${baht(b.from, false)} to ${baht(b.to, false)} (${b.count})`)
+            .join("; ")}.`,
+        },
+        {
+          q: "Where are the luxury villas in Phuket?",
+          a: `On our list: ${s.byArea.map((a) => `${a.name} ${a.count} (median ${baht(a.median, false)})`).join(", ")}.`,
+        },
+        ...(five.length
+          ? [
+              {
+                q: "Do you have villas with 5 or more bedrooms?",
+                a: <>Yes, {five.length} right now: {listingLinks(five, false, 10)}</>,
+              },
+            ]
+          : []),
+        {
+          q: "Can I view a luxury villa privately?",
+          a: "Yes. Send us your dates and shortlist on WhatsApp and we arrange private viewings with the owner or developer, including video walk-throughs if you are not yet in Phuket.",
+        },
+      ];
+    },
+    ask: "Hi Islander Home, I'm looking for a luxury villa to buy in Phuket.",
+  },
+
+  "/buy/sea-view": {
+    title: (s) => `Sea-View Property for Sale in Phuket: ${s.n} Villas & Condos with a View`,
+    description: (s) =>
+      `${s.n} Phuket villas and condos for sale with a sea view, ${baht(s.min, false)} to ${baht(s.max, false)}. Current asking prices in Rawai, Bang Tao, Kata and more.`,
+    kicker: "Buyer's guide",
+    heading: "Buying a home with a sea view in Phuket",
+    body: (s, _r, ps) => {
+      const sorted = [...ps].sort((a, b) => Number(b.price) - Number(a.price));
+      return (
+        <>
+          <p>
+            These <strong>{s.n} properties</strong> say in the listing that they look out to
+            sea, from {baht(s.min, false)} to {baht(s.max, false)} (median{" "}
+            {baht(s.median, false)}). By size: {bedsLine(s, false)}.
+          </p>
+          <p>
+            Where they are:{" "}
+            {s.byArea.map((a, i, arr) => (
+              <span key={a.slug}>
+                <A href={`/buy/${a.slug}`}>{a.name}</A> {a.count}
+                {i < arr.length - 1 ? ", " : "."}
+              </span>
+            ))}
+          </p>
+          <p>
+            <strong>On the list:</strong> {listingLinks(sorted, false, 14)}
+          </p>
+          <p>
+            A view is only as good as what can be built in front of it. Ask which way the
+            view faces, whether the land below is protected or already built on, and see it at
+            the time of day you will use it. More villas at the top of the market are in{" "}
+            <A href="/buy/luxury-villas">luxury villas for sale</A>.
+          </p>
+        </>
+      );
+    },
+    faqs: (s, _r, ps) => {
+      const condos = ps.filter((p) => /condo|apartment/i.test(p.property_type ?? ""));
+      return [
+        {
+          q: "How much is a sea-view property in Phuket?",
+          a: `On our current list, ${baht(s.min, false)} to ${baht(s.max, false)}, median ${baht(s.median, false)}.`,
+        },
+        ...(condos.length
+          ? [
+              {
+                q: "Can a foreigner buy a sea-view condo freehold?",
+                a: (
+                  <>
+                    Yes, in your own name within the building&apos;s 49% foreign quota. Sea-view
+                    condos on our list: {listingLinks(condos, false, 8)}
+                  </>
+                ),
+              },
+            ]
+          : []),
+        {
+          q: "Can the sea view be built out later?",
+          a: "It can, unless the land in front is protected or already developed. Your lawyer can check zoning and the title of the plots below before you buy.",
+        },
+      ];
+    },
+    ask: "Hi Islander Home, I'm looking for a sea-view property to buy in Phuket.",
+  },
+
   "/buy/freehold": {
     title: (s) => `Freehold Property for Sale in Phuket: ${s.n} Villas, Houses & Condos`,
     description: (s) =>
