@@ -82,8 +82,8 @@ export interface FeaturePage {
   intent: Intent;
   /**
    * false keeps the page reachable but out of search, the sitemap and the
-   * site's own link rails. /rent/monthly since 30 Nov 2026: the owner wants
-   * long-term tenants and buyers, not short-stay enquiries.
+   * site's own link rails. Unused: the user chose to keep /rent/monthly
+   * indexed and linked (30 Nov 2026).
    */
   indexable?: boolean;
   /** Breadcrumb / H1. */
@@ -97,7 +97,6 @@ export const FEATURE_PAGES: FeaturePage[] = [
   {
     slug: "monthly",
     intent: "rent",
-    indexable: false,
     heading: "Monthly & Short-Term Rentals in Phuket",
     label: "Monthly & short-term rentals",
     match: isMonthlyRental,

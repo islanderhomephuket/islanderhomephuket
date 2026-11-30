@@ -47,6 +47,8 @@ function listingLinks(title: string, html: string): { href: string; label: strin
     out.unshift({ href: "/rent/near-international-schools", label: "Rentals near international schools" });
   if (/luxury|high[- ]end|prestige|sea[- ]?view/.test(t) && sale)
     out.unshift({ href: "/buy/luxury-villas", label: "Luxury villas for sale" });
+  if (/short[- ]term|monthly|by the month|digital nomad/.test(t) && rent)
+    out.unshift({ href: "/rent/monthly", label: "Monthly & short-term rentals" });
   return out.slice(0, 4);
 }
 

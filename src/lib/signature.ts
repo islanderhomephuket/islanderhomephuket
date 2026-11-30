@@ -26,10 +26,6 @@ const COVERS: Record<string, SignatureCover> = {
     headline: "Short Term",
     sub: "D Condo Reef",
   },
-  "vimannaya-residence-nai-harn-rw-21": {
-    headline: "Luxury\nPool Villa",
-    sub: "Nai Harn · For Sale",
-  },
   "annara-luxury-pool-villa-cherng-talay-bt08": {
     headline: "Stunning\nPool Villa",
     image: `${MEDIA}/annara-luxury-pool-villa-cherng-talay-bt08/2.jpg`,
