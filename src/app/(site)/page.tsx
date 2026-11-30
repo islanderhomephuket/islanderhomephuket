@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { isAvailable } from "@/lib/seo";
 import Link from "next/link";
+import Image from "next/image";
 import { Hero, type HeroSlide } from "@/components/home/hero";
 import { BrowseLinks } from "@/components/home/browse-links";
 import { PhuketGuidePreview } from "@/components/home/phuket-guide-preview";
@@ -102,10 +103,21 @@ export default async function HomePage() {
       <CtaBand image={featured[0]?.cover_image} signature />
 
       {/* Areas */}
-      <section className="bg-charcoal py-24 sm:py-32">
+      <section className="relative isolate overflow-hidden bg-charcoal py-24 sm:py-32">
+        {/* Laem Singh beach photo supplied by the user, darkened so the
+            heading and cards stay readable over it. */}
+        <Image
+          src="/areas/explore-bg.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          className="-z-10 object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/75 via-black/45 to-black/40" />
         <Container>
           <SectionHeading
             align="center"
+            className="drop-shadow-[0_1px_8px_rgba(0,0,0,0.7)] [&_p]:text-white/90"
             kicker="Explore by Area"
             title="Phuket's finest addresses"
             description="From beachfront Bang Tao to the heritage streets of Old Town, discover the neighbourhood that suits your life."
@@ -117,6 +129,7 @@ export default async function HomePage() {
                 area={area}
                 count={count}
                 href={`/areas/${area.slug}`}
+                onPhoto
               />
             ))}
           </div>
