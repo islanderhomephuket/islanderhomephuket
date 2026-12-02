@@ -1,0 +1,91 @@
+/**
+ * Telegram alerts for things that arrive while nobody is looking at the site.
+ *
+ * The enquiry form wrote to the `leads` table and nothing else, so from the
+ * first lead in September to the thirtieth at the start of December not one
+ * of them reached anyone — the visitor saw "Thank you", and that was the end
+ * of it. This is the missing half: the moment a lead lands, it goes to the
+ * phone that can answer it.
+ *
+ * It uses the bot that already sends the tenant reminders, so there is no new
+ * token to issue and no chat to set up.
+ */
+
+const API = "https://api.telegram.org";
+
+/** Telegram's HTML mode only cares about these three. */
+function esc(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+export type LeadAlert = {
+  name: string;
+  email: string;
+  phone?: string | null;
+  message?: string | null;
+  property_title?: string | null;
+  source?: string | null;
+};
+
+function render(lead: LeadAlert): string {
+  const lines = [
+    "🔔 <b>ลูกค้าใหม่จากเว็บ</b>",
+    "",
+    `<b>ชื่อ:</b> ${esc(lead.name)}`,
+  ];
+
+  lines.push(
+    lead.property_title
+      ? `<b>สนใจ:</b> ${esc(lead.property_title)}`
+      : `<b>ผ่าน:</b> ${esc(lead.source || "website")}`,
+  );
+
+  lines.push(`<b>อีเมล:</b> ${esc(lead.email)}`);
+  if (lead.phone) lines.push(`<b>เบอร์:</b> ${esc(lead.phone)}`);
+
+  const message = (lead.message || "").trim();
+  if (message) {
+    // Long enquiries are the valuable ones, but a Telegram message caps at
+    // 4096 characters and the rest is on the admin page anyway.
+    const body = message.length > 2000 ? `${message.slice(0, 2000)}…` : message;
+    lines.push("", esc(body));
+  }
+
+  lines.push("", "https://islanderhomephuket.com/admin/leads");
+  return lines.join("\n");
+}
+
+/**
+ * Fire-and-report: never throws, so a Telegram outage can't cost us the lead
+ * that is already safely in the database.
+ */
+export async function notifyNewLead(lead: LeadAlert): Promise<boolean> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat) {
+    console.warn("[notify] Telegram is not configured; lead saved without an alert");
+    return false;
+  }
+
+  try {
+    const res = await fetch(`${API}/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chat,
+        text: render(lead),
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      }),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) {
+      console.error("[notify] Telegram refused:", res.status, await res.text());
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[notify] Telegram failed:", (err as Error).message);
+    return false;
+  }
+}
