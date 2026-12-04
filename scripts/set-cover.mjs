@@ -42,13 +42,9 @@ const jpg = await sharp(image).resize(1200, 630, { fit: "cover" }).jpeg({ qualit
 const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
 const path = `blog-covers/${slug}-${stamp}.jpg`;
 
-const up = await fetch(`${URL_}/storage/v1/object/property-media/${path}`, {
-  method: "POST",
-  headers: { ...headers, "Content-Type": "image/jpeg", "x-upsert": "true", "Cache-Control": "max-age=31536000" },
-  body: jpg,
-});
-if (!up.ok) { console.error("upload failed", up.status, await up.text()); exit(1); }
-const publicUrl = `${URL_}/storage/v1/object/public/property-media/${path}`;
+// Covers live on Cloudflare R2 (img.islanderhomephuket.com) since 4/12/2026.
+const { r2Put } = await import("file:///C:/Users/User/islander-home-poster/tools/r2.mjs");
+const publicUrl = await r2Put(path, jpg);
 
 const head = await fetch(publicUrl, { method: "HEAD" });
 if (!head.ok) { console.error("uploaded file is not public", head.status); exit(1); }

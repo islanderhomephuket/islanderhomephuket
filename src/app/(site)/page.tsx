@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 /** Behind the enquiry band: the lakefront villa BTA-059, picked by the user. */
-const CTA_PHOTO = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/property-media/cherngtalay-lakefront-pool-villa-485m/14.jpg`;
+const CTA_PHOTO = "https://img.islanderhomephuket.com/cherngtalay-lakefront-pool-villa-485m/14.jpg";
 
 /** Featured listings become the hero's rotating photography + thumbnail rail. */
 function toSlides(properties: Property[]): HeroSlide[] {

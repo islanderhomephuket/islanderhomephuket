@@ -6,7 +6,7 @@ import type { Property } from "./types";
  * headline, all set the same way, so a flyer and a phone photo read as one set.
  * Only that section uses them — galleries and other grids keep their own cover.
  */
-const MEDIA = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/property-media`;
+const MEDIA = "https://img.islanderhomephuket.com";
 
 interface SignatureCover {
   /** What it is, in a few words. "\n" breaks it onto a second big line. */

@@ -51,7 +51,7 @@ export const NAV_LINKS = [
  * and the hero shows the photo with no caption.
  */
 const MEDIA =
-  "https://qqxfozlkizcgpwpgukcx.supabase.co/storage/v1/object/public/property-media";
+  "https://img.islanderhomephuket.com";
 
 /** Serrena — the lakefront show villa at Manik (BTA-059), from its own shoot. */
 const SERRENA = {
