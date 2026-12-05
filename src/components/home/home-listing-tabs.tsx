@@ -14,7 +14,7 @@ interface Tab {
   id: TabId;
   /** The pill. Short enough that both fit on one line at 375px. */
   label: string;
-  /** Pill text below lg, where the full label would not fit beside the other three. */
+  /** Pill text below xl (at 1024px the full label overflowed by 14px), where the full label would not fit beside the other three. */
   shortLabel?: string;
   /** Show every card, not the six the other tabs stop at below 1920px. */
   showAll?: boolean;
@@ -159,8 +159,8 @@ export function HomeListingTabs({
             >
               {t.shortLabel ? (
                 <>
-                  <span className="lg:hidden">{t.shortLabel}</span>
-                  <span className="hidden lg:inline">{t.label}</span>
+                  <span className="xl:hidden">{t.shortLabel}</span>
+                  <span className="hidden xl:inline">{t.label}</span>
                 </>
               ) : (
                 t.label
