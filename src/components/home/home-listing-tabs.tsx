@@ -8,12 +8,16 @@ import { ButtonLink } from "@/components/ui/button";
 import type { Property } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type TabId = "signature" | "newest-rent" | "newest-buy";
+type TabId = "signature" | "newest-rent" | "newest-buy" | "luxury-rent";
 
 interface Tab {
   id: TabId;
   /** The pill. Short enough that both fit on one line at 375px. */
   label: string;
+  /** Pill text below lg, where the full label would not fit beside the other three. */
+  shortLabel?: string;
+  /** Show every card, not the six the other tabs stop at below 1920px. */
+  showAll?: boolean;
   kicker: string;
   title: string;
   description: string;
@@ -64,6 +68,20 @@ const TABS: Tab[] = [
     empty:
       "Nothing new for sale in the last seven days. Browse everything for sale instead.",
   },
+  {
+    id: "luxury-rent",
+    label: "Luxury Pool Villas for Rent",
+    shortLabel: "Pool Villas",
+    showAll: true,
+    kicker: "For Rent",
+    title: "Luxury pool villas for rent",
+    description:
+      "Every villa with its own private pool that is available to rent right now, most exclusive first.",
+    href: "/rent/pool-villas",
+    viewAll: "See all pool villas for rent",
+    more: "More pool villas for rent",
+    empty: "No pool villas available to rent right now. Browse everything for rent instead.",
+  },
 ];
 
 /**
@@ -80,10 +98,12 @@ export function HomeListingTabs({
   signature,
   newestRent,
   newestBuy,
+  luxuryRent,
 }: {
   signature: Property[];
   newestRent: Property[];
   newestBuy: Property[];
+  luxuryRent: Property[];
 }) {
   const [active, setActive] = useState<TabId>("signature");
   const tab = TABS.find((t) => t.id === active) ?? TABS[0];
@@ -91,12 +111,14 @@ export function HomeListingTabs({
     signature,
     "newest-rent": newestRent,
     "newest-buy": newestBuy,
+    "luxury-rent": luxuryRent,
   };
   const properties = sets[active];
   const counts: Record<TabId, number> = {
     signature: signature.length,
     "newest-rent": newestRent.length,
     "newest-buy": newestBuy.length,
+    "luxury-rent": luxuryRent.length,
   };
 
   return (
@@ -118,7 +140,7 @@ export function HomeListingTabs({
         // Full width up to a limit, with the pills sharing it equally: this is
         // the switch the homepage is built around, and at pill size it read as
         // a footnote under the heading.
-        className="mt-10 flex w-full max-w-3xl gap-1.5 rounded-full border border-paper/15 bg-charcoal p-1.5"
+        className="mt-10 grid w-full max-w-5xl grid-cols-2 gap-1.5 rounded-3xl border border-paper/15 bg-charcoal p-1.5 sm:flex sm:rounded-full"
       >
         {TABS.map((t) => {
           const isActive = t.id === active;
@@ -129,13 +151,20 @@ export function HomeListingTabs({
               onClick={() => setActive(t.id)}
               aria-pressed={isActive}
               className={cn(
-                // Three pills still have to sit on one line at 375px, where the
+                // Four pills: a 2x2 grid below sm, one line above. At 375px the
                 // labels are longest, so the mobile padding and tracking stay tight.
-                "flex-1 whitespace-nowrap rounded-full px-2 py-3 text-[0.62rem] font-semibold uppercase tracking-[0.04em] transition-colors sm:px-6 sm:py-4 sm:text-sm sm:tracking-[0.16em]",
+                "whitespace-nowrap rounded-full sm:flex-auto px-2 py-3 text-[0.62rem] font-semibold uppercase tracking-[0.04em] transition-colors sm:px-6 sm:py-4 sm:text-sm sm:tracking-[0.16em]",
                 isActive ? "bg-paper text-ink" : "text-paper/55 hover:text-paper",
               )}
             >
-              {t.label}
+              {t.shortLabel ? (
+                <>
+                  <span className="lg:hidden">{t.shortLabel}</span>
+                  <span className="hidden lg:inline">{t.label}</span>
+                </>
+              ) : (
+                t.label
+              )}
               <span
                 className={cn(
                   "ml-2 tabular-nums",
@@ -145,7 +174,7 @@ export function HomeListingTabs({
                 {/* Six of the eight are hidden below 1920 px, so the pill has
                     to say six there — a count that does not match the cards
                     under it is worse than no count. */}
-                <span className="3xl:hidden">{Math.min(counts[t.id], 6)}</span>
+                <span className="3xl:hidden">{t.showAll ? counts[t.id] : Math.min(counts[t.id], 6)}</span>
                 <span className="hidden 3xl:inline">{counts[t.id]}</span>
               </span>
             </button>
@@ -157,7 +186,7 @@ export function HomeListingTabs({
         <PropertyGrid
           properties={properties}
           emptyMessage={tab.empty}
-          sixUpBelowWide
+          sixUpBelowWide={!tab.showAll}
           signature={active === "signature"}
         />
       </div>

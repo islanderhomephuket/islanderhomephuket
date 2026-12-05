@@ -17,6 +17,7 @@ import { formatRent, formatTHB } from "@/lib/utils";
 import type { Property } from "@/lib/types";
 import { HomeListingTabs } from "@/components/home/home-listing-tabs";
 import { isForRent, isForSale } from "@/lib/newest-filters";
+import { getAmenityPage, isOnAmenityPage } from "@/lib/amenity-pages";
 import {
   getFeaturedProperties,
   getBlogPosts,
@@ -61,6 +62,9 @@ function toSlides(properties: Property[]): HeroSlide[] {
     });
 }
 
+const monthly = (p: Property) =>
+  (p.price ?? 0) * (p.rent_period === "day" ? 30 : p.rent_period === "year" ? 1 / 12 : 1);
+
 export default async function HomePage() {
   const [featured, posts, all, newestWeek] = await Promise.all([
     getFeaturedProperties(HOME_TAB_COUNT),
@@ -76,6 +80,17 @@ export default async function HomePage() {
   const availableThisWeek = newestWeek.filter(isAvailable);
   const newestRent = availableThisWeek.filter(isForRent).slice(0, HOME_TAB_COUNT);
   const newestBuy = availableThisWeek.filter(isForSale).slice(0, HOME_TAB_COUNT);
+
+  // Every available pool villa for rent, priciest first (user, 06/12/2026: "add
+  // luxury pool villa for rent and pull all the rental villas into it"). Same
+  // rule as /rent/pool-villas, so the tab and its "View all" page agree.
+  const poolVillaPage = getAmenityPage("pool-villas", "rent");
+  const luxuryRent = poolVillaPage
+    ? all
+        .filter((p) => isAvailable(p) && isForRent(p) && isOnAmenityPage(p, poolVillaPage))
+        // Nightly holiday villas are priced per night: compare per month.
+        .sort((a, b) => monthly(b) - monthly(a))
+    : [];
 
   const areaCounts = AREAS.map((a) => ({
     area: a,
@@ -96,6 +111,7 @@ export default async function HomePage() {
               signature={stripToCardFields(featured)}
               newestRent={stripToCardFields(newestRent)}
               newestBuy={stripToCardFields(newestBuy)}
+              luxuryRent={stripToCardFields(luxuryRent)}
             />
           </Container>
         </section>
