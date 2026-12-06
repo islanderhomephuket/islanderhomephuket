@@ -6,6 +6,7 @@ import { Hero, type HeroSlide } from "@/components/home/hero";
 import { BrowseLinks } from "@/components/home/browse-links";
 import { PhuketGuidePreview } from "@/components/home/phuket-guide-preview";
 import { CtaBand } from "@/components/home/cta-band";
+import { CategoryCards } from "@/components/home/category-cards";
 import { Reels } from "@/components/home/reels";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
@@ -102,6 +103,9 @@ export default async function HomePage() {
       <Hero
         slides={HERO_SLIDES.length > 0 ? HERO_SLIDES : toSlides(featured)}
       />
+
+      {/* Rent or buy, short or long — the first question, answered in one click */}
+      <CategoryCards properties={all} />
 
       {/* Featured properties, and what came in this week */}
       {featured.length > 0 && (

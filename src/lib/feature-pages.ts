@@ -63,9 +63,51 @@ export const isFreehold = (p: Property) => {
 /** A villa or house for sale at ฿20M and above. Hotels, land and condos are left out. */
 export const LUXURY_MIN_PRICE = 20_000_000;
 export const isLuxuryVilla = (p: Property) =>
-  /villa|house/i.test(p.property_type ?? "") &&
-  !/townhouse/i.test(p.property_type ?? "") &&
-  (Number(p.price) || 0) >= LUXURY_MIN_PRICE;
+  isVillaOrHouse(p) && (Number(p.price) || 0) >= LUXURY_MIN_PRICE;
+
+/** A villa or house — the detached format, townhouses excluded. */
+const isVillaOrHouse = (p: Property) =>
+  /villa|house/i.test(p.property_type ?? "") && !/townhouse/i.test(p.property_type ?? "");
+
+/** "Condominium", "Apartment", and the one row entered as "Condo". */
+const isCondo = (p: Property) => /condo|apartment/i.test(p.property_type ?? "");
+
+/**
+ * Where luxury starts on the rental side.
+ *
+ * The sale book draws its line at ฿20M, which says nothing useful about a
+ * rental: an asking price and a monthly rent are different numbers. On the
+ * current book the median villa rent is ฿75,000 a month, and ฿100,000 is where
+ * the stock turns into the private-pool, sea-view, staffed end of the market —
+ * 23 short-term and 25 long-term villas as of 6 Dec 2026.
+ */
+export const LUXURY_RENT_MIN = 100_000;
+
+/** Priced per night rather than per month: holiday stock by definition. */
+const isNightly = (p: Property) => p.rent_period === "day";
+
+/**
+ * Short lets reach the book two ways — a nightly rate, or a monthly listing
+ * whose own copy offers a short term. `isMonthlyRental` reads the copy; this
+ * adds the ones the price field already settles.
+ */
+export const isShortTermRental = (p: Property) => isNightly(p) || isMonthlyRental(p);
+
+/**
+ * Luxury villas for a holiday or a season. A nightly rate always qualifies:
+ * the cheapest on the book is ฿12,000 a night, far past the monthly line.
+ */
+export const isLuxuryShortTerm = (p: Property) =>
+  isVillaOrHouse(p) &&
+  isShortTermRental(p) &&
+  (isNightly(p) || (Number(p.price) || 0) >= LUXURY_RENT_MIN);
+
+/** Luxury villas on a yearly contract. */
+export const isLuxuryLongTerm = (p: Property) =>
+  isVillaOrHouse(p) && !isShortTermRental(p) && (Number(p.price) || 0) >= LUXURY_RENT_MIN;
+
+/** Condos on a yearly contract, at any budget. */
+export const isLongTermCondo = (p: Property) => isCondo(p) && !isShortTermRental(p);
 
 /** For sale with a sea view in the listing's own words (same rule as the sea-view filter flag). */
 export const isSeaViewSale = (p: Property) =>
@@ -78,7 +120,10 @@ export interface FeaturePage {
     | "family-homes"
     | "freehold"
     | "luxury-villas"
-    | "sea-view";
+    | "sea-view"
+    | "luxury-short-term"
+    | "luxury-long-term"
+    | "long-term-condos";
   intent: Intent;
   /**
    * false keeps the page reachable but out of search, the sitemap and the
@@ -94,6 +139,31 @@ export interface FeaturePage {
 }
 
 export const FEATURE_PAGES: FeaturePage[] = [
+  // The three the homepage category cards open. They sit above `monthly`
+  // because that page now overlaps them: a short-term luxury villa appears on
+  // both, which is correct — one page is about the lease, this one about the
+  // kind of house.
+  {
+    slug: "luxury-short-term",
+    intent: "rent",
+    heading: "Luxury Pool Villas for Short-Term Rent in Phuket",
+    label: "Luxury villas, short-term",
+    match: isLuxuryShortTerm,
+  },
+  {
+    slug: "luxury-long-term",
+    intent: "rent",
+    heading: "Luxury Villas for Long-Term Rent in Phuket",
+    label: "Luxury villas, yearly",
+    match: isLuxuryLongTerm,
+  },
+  {
+    slug: "long-term-condos",
+    intent: "rent",
+    heading: "Condos for Long-Term Rent in Phuket",
+    label: "Condos, yearly",
+    match: isLongTermCondo,
+  },
   {
     slug: "monthly",
     intent: "rent",
