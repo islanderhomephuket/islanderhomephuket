@@ -8,6 +8,7 @@ import { AreaLinkRail } from "@/components/property/area-link-rail";
 import { TypeLinkRail } from "@/components/property/type-link-rail";
 import { BudgetLinkRail } from "@/components/property/budget-link-rail";
 import { FaqSection } from "@/components/property/faq-section";
+import { CantFindBand } from "@/components/property/cant-find-band";
 import { BUY_FAQS } from "@/lib/faq";
 
 export const metadata: Metadata = {
@@ -49,6 +50,8 @@ export default function BuyPage() {
       <AreaLinkRail intent="buy" />
       {/* The canonical home of this answer set — every other page links back here. */}
       <FaqSection faqs={BUY_FAQS} />
+      {/* Last word on the page: the stock we have that isn't on it. */}
+      <CantFindBand source="cant-find-buy" tone="ink" />
     </Suspense>
   );
 }

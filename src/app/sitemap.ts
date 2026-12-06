@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE.url.replace(/\/$/, "");
   const now = new Date();
 
-  const staticRoutes = ["", "/buy", "/rent", "/newest", "/newest/month", "/areas", "/about", "/contact", "/blog"].map(
+  const staticRoutes = ["", "/buy", "/rent", "/newest", "/newest/month", "/areas", "/about", "/contact", "/request", "/blog"].map(
     (path) => ({
       url: `${base}${path}`,
       lastModified: now,

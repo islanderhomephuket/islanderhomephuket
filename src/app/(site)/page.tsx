@@ -7,6 +7,7 @@ import { BrowseLinks } from "@/components/home/browse-links";
 import { PhuketGuidePreview } from "@/components/home/phuket-guide-preview";
 import { CtaBand } from "@/components/home/cta-band";
 import { CategoryCards } from "@/components/home/category-cards";
+import { CantFindBand } from "@/components/property/cant-find-band";
 import { Reels } from "@/components/home/reels";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
@@ -120,6 +121,10 @@ export default async function HomePage() {
           </Container>
         </section>
       )}
+
+      {/* The homepage has shown its best eight; this is for everyone the
+          eight didn't suit. */}
+      <CantFindBand source="cant-find-home" />
 
       <Reels />
 

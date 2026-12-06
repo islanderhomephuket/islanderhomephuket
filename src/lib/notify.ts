@@ -25,11 +25,17 @@ export type LeadAlert = {
   message?: string | null;
   property_title?: string | null;
   source?: string | null;
+  /**
+   * First line of the alert, already escaped, for a lead that isn't an
+   * enquiry about one listing — a "find me a home" brief reads as its own
+   * thing on the phone and wants answering differently.
+   */
+  heading?: string;
 };
 
 function render(lead: LeadAlert): string {
   const lines = [
-    "🔔 <b>ลูกค้าใหม่จากเว็บ</b>",
+    lead.heading || "🔔 <b>ลูกค้าใหม่จากเว็บ</b>",
     "",
     `<b>ชื่อ:</b> ${esc(lead.name)}`,
   ];
