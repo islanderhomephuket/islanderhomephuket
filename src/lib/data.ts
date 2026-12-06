@@ -142,6 +142,9 @@ export const getProperties = cache(
     // Narrowed to the cover, the same 25 concurrent queries all return in ~3s.
     // The gallery is loaded per listing by getPropertyBySlug, which still takes
     // `images(*)` — one row, so it costs nothing.
+    // Rebuilt per page: a PostgREST builder carries its own state, so the same
+    // one cannot be awaited twice with different ranges.
+    const build = () => {
     let query = supabase
       .from("properties")
       .select("*, images:property_images(url, alt, sort_order, is_cover)")
@@ -164,19 +167,35 @@ export const getProperties = cache(
     else if (filters.sort === "price-desc") query = query.order("price", { ascending: false });
     else query = query.order("created_at", { ascending: false });
 
-    const { data, error } = await query;
-    // Never answer a live query with the bundled demo catalogue. Doing so turned a
-    // database timeout into 80 fake listings that rendered, got counted, and drove
-    // the `noindex` decision on every hub page — a failure that looked like a
-    // working site. Throwing instead fails the build loudly, and at request time
-    // Next.js keeps serving the last good render and retries, which is what a
-    // transient database error should do.
-    if (error || !data) {
-      throw new Error(
-        `getProperties failed: ${error?.message ?? "no rows returned"}`,
-      );
+      return query;
+    };
+
+    // PostgREST answers with at most 1000 rows and says nothing about the rest.
+    // The book passed 1000 in December 2026 and the overflow vanished without a
+    // symptom: 48 listings fell off the oldest end, 28 of them still available —
+    // the ฿40.8M Vimannaya villa, ฿36.5M Annara, most of the Chalong and Koh
+    // Kaew sale stock. They had working detail pages and appeared on no hub, no
+    // area page and in no count on the site. Page through so the cap cannot
+    // quietly hide stock again as the book grows.
+    const PAGE = 1000;
+    const rows: Property[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await build().range(from, from + PAGE - 1);
+      // Never answer a live query with the bundled demo catalogue. Doing so turned a
+      // database timeout into 80 fake listings that rendered, got counted, and drove
+      // the `noindex` decision on every hub page — a failure that looked like a
+      // working site. Throwing instead fails the build loudly, and at request time
+      // Next.js keeps serving the last good render and retries, which is what a
+      // transient database error should do.
+      if (error || !data) {
+        throw new Error(
+          `getProperties failed: ${error?.message ?? "no rows returned"}`,
+        );
+      }
+      rows.push(...(data as Property[]));
+      if (data.length < PAGE) break;
     }
-    return (data as Property[]).map(withCover);
+    return rows.map(withCover);
   },
 );
 
