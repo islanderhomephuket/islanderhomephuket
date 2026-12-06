@@ -11,19 +11,27 @@ export function ContactForm({
   propertyReference,
   source = "contact-page",
   compact = false,
+  defaultMessage: message,
 }: {
   propertyId?: string;
   propertyTitle?: string;
   propertyReference?: string;
   source?: string;
   compact?: boolean;
+  /**
+   * Opening text for the message box, when the page knows more than a title —
+   * a saved shortlist hands in the whole list so nobody has to retype it.
+   */
+  defaultMessage?: string;
 }) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
     "idle",
   );
   const [error, setError] = useState("");
 
-  const defaultMessage = propertyTitle
+  const defaultMessage = message
+    ? message
+    : propertyTitle
     ? `Hi Islander Home, I'm interested in "${propertyTitle}"${
         propertyReference ? ` (Ref: ${propertyReference})` : ""
       }. Please send me more details.`

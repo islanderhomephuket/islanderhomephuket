@@ -295,6 +295,40 @@ export const getRelatedProperties = cache(
   },
 );
 
+/**
+ * The listings behind a saved shortlist, by id.
+ *
+ * The shortlist lives in the visitor's browser (there are no accounts), so
+ * only the ids travel and the cards are built from live rows: a home let or
+ * sold since it was saved comes back with its stamp on it, and a reduced
+ * price comes back reduced. A drafted listing comes back not at all, which is
+ * how it should leave a shortlist too.
+ *
+ * Unlike `getProperties` this needs no paging — the caller caps the list well
+ * under PostgREST's 1000-row answer.
+ */
+export const getPropertiesByIds = cache(
+  async (ids: string[]): Promise<Property[]> => {
+    if (ids.length === 0) return [];
+    const supabase = createPublicClient();
+    if (!supabase) {
+      return DEMO_PROPERTIES.filter((p) => ids.includes(p.id)).map(withCover);
+    }
+    const { data, error } = await supabase
+      .from("properties")
+      .select("*, images:property_images(url, alt, sort_order, is_cover)")
+      .eq("images.is_cover", true)
+      .neq("status", "draft")
+      .in("id", ids);
+    if (error || !data) {
+      throw new Error(
+        `getPropertiesByIds failed: ${error?.message ?? "no rows returned"}`,
+      );
+    }
+    return (data as Property[]).map(withCover);
+  },
+);
+
 export const getPropertiesByArea = cache(
   async (areaSlug: string): Promise<Property[]> => {
     return getProperties({ area: areaSlug });

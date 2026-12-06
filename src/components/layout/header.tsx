@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Heart, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { NAV_LINKS, CONTACT } from "@/lib/constants";
 import { WhatsAppIcon } from "@/components/brand/contact-icons";
 import { cn } from "@/lib/utils";
 import { SITE_WIDTH } from "@/components/ui/container";
 import { HeaderSearch } from "@/components/layout/header-search";
+import { SavedLink, SavedCountLabel } from "@/components/layout/saved-link";
 
 export function Header() {
   const pathname = usePathname();
@@ -76,6 +77,7 @@ export function Header() {
 
         <div className="flex items-center gap-1 sm:gap-3">
           <HeaderSearch />
+          <SavedLink />
           <a
             href={CONTACT.whatsapp}
             target="_blank"
@@ -106,7 +108,7 @@ export function Header() {
       <div
         className={cn(
           "overflow-hidden border-t border-paper/10 bg-ink transition-[max-height] duration-500 lg:hidden",
-          open ? "max-h-[28rem]" : "max-h-0",
+          open ? "max-h-[34rem]" : "max-h-0",
         )}
       >
         <nav className="flex flex-col px-6 py-4">
@@ -123,6 +125,15 @@ export function Header() {
               {link.label}
             </Link>
           ))}
+          <Link
+            href="/saved"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 border-b border-paper/10 py-4 text-sm font-medium uppercase tracking-[0.2em] text-paper/75 hover:text-paper"
+          >
+            <Heart className="h-4 w-4" />
+            Saved
+            <SavedCountLabel />
+          </Link>
           <a
             href={CONTACT.whatsapp}
             target="_blank"

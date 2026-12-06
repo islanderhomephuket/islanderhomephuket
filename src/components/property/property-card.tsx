@@ -7,6 +7,7 @@ import type { Property } from "@/lib/types";
 import { AREAS } from "@/lib/constants";
 import { formatDateShort, formatRent, formatTHB } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { SaveButton } from "@/components/property/save-button";
 
 const NEW_LISTING_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -50,130 +51,140 @@ export function PropertyCard({
           : null;
 
   return (
-    <Link
-      href={`/properties/${property.slug}`}
-      className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-paper/10 bg-charcoal transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-paper/25"
-    >
-      {/* A size container, so the Signature headline scales with the card. */}
-      <div className="relative m-2 aspect-[4/3] overflow-hidden rounded-[1.1rem] [container-type:inline-size]">
-        <Image
-          src={cover}
-          alt={propertyPhrase(property)}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
-        />
-        {/* Keeps the badges readable over bright photography */}
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
-        {sig && !statusLabel && (
-          <>
-            <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-[5cqw] font-display uppercase text-white">
-              <p
-                data-signature="headline"
-                className="whitespace-pre text-[9.4cqw] font-extrabold leading-[1.02] tracking-tight"
-              >
-                {sig.headline}
-              </p>
-              <p
-                data-signature="sub"
-                className="mt-[2cqw] whitespace-nowrap text-[5.4cqw] font-semibold leading-none tracking-[0.16em] text-white/90"
-              >
-                {sig.action}
-              </p>
-            </div>
-          </>
-        )}
-
-        <div className="absolute left-3.5 right-24 top-3.5 flex flex-wrap gap-2">
-          {isNew && !statusLabel && (
-            <Badge tone="gold" className="gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              New
-            </Badge>
+    // The heart is a button and the card is a link, so the two are siblings
+    // inside this wrapper: a <button> nested in an <a> is invalid markup, and
+    // the hover lift has to belong to whatever holds both of them.
+    <div className="group relative flex flex-col overflow-hidden rounded-[1.5rem] border border-paper/10 bg-charcoal transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-paper/25">
+      <SaveButton
+        id={property.id}
+        title={property.title}
+        className="absolute right-[1.375rem] top-[1.375rem] z-10"
+      />
+      <Link
+        href={`/properties/${property.slug}`}
+        className="flex flex-1 flex-col"
+      >
+        {/* A size container, so the Signature headline scales with the card. */}
+        <div className="relative m-2 aspect-[4/3] overflow-hidden rounded-[1.1rem] [container-type:inline-size]">
+          <Image
+            src={cover}
+            alt={propertyPhrase(property)}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+          />
+          {/* Keeps the badges readable over bright photography */}
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
+          {sig && !statusLabel && (
+            <>
+              <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-[5cqw] font-display uppercase text-white">
+                <p
+                  data-signature="headline"
+                  className="whitespace-pre text-[9.4cqw] font-extrabold leading-[1.02] tracking-tight"
+                >
+                  {sig.headline}
+                </p>
+                <p
+                  data-signature="sub"
+                  className="mt-[2cqw] whitespace-nowrap text-[5.4cqw] font-semibold leading-none tracking-[0.16em] text-white/90"
+                >
+                  {sig.action}
+                </p>
+              </div>
+            </>
           )}
-          {/* The Signature headline already says sale or rent, and the
-              section heading already says featured. */}
-          {!sig && <Badge tone="dark">{badgeLabel}</Badge>}
-          {!sig && property.is_featured && (
-            <Badge tone="gold">Featured</Badge>
-          )}
-        </div>
-        {property.reference && (
-          <span className="absolute right-3.5 top-3.5 rounded-full border border-paper/20 bg-black/55 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-paper backdrop-blur-md">
-            {property.reference}
-          </span>
-        )}
-        {statusLabel && (
-          // The one place colour breaks the monochrome system: a sold listing
-          // has to read as sold at a glance, from a thumbnail, on a phone.
-          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-            <span
-              className={`-rotate-6 rounded-lg border-2 border-white/90 px-8 py-3 text-2xl font-extrabold uppercase tracking-[0.25em] text-white shadow-2xl ${
-                property.status === "reserved" ? "bg-amber-500" : "bg-red-600"
-              }`}
-            >
-              {statusLabel}
-            </span>
-          </div>
-        )}
-      </div>
 
-      <div className="flex flex-1 flex-col px-6 pb-6 pt-3">
-        <div className="text-[0.66rem] uppercase tracking-[0.22em] text-paper/45">
-          {area?.name ?? "Phuket"} · {property.property_type}
-        </div>
-        <h3 className="mt-2.5 font-display text-lg font-medium leading-snug text-paper">
-          {property.title}
-        </h3>
-
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-paper/55">
-          {property.bedrooms > 0 && (
-            <span className="inline-flex items-center gap-1.5">
-              <BedDouble className="h-4 w-4 text-paper/40" />
-              {property.bedrooms} {isHotel(property) ? "Rooms" : "Bed"}
-            </span>
-          )}
-          {property.bathrooms > 0 && !isHotel(property) && (
-            <span className="inline-flex items-center gap-1.5">
-              <Bath className="h-4 w-4 text-paper/40" />
-              {property.bathrooms} Bath
-            </span>
-          )}
-          {(property.living_area || property.land_area) && (
-            <span className="inline-flex items-center gap-1.5">
-              <Maximize className="h-4 w-4 text-paper/40" />
-              {property.living_area ?? property.land_area} m²
-            </span>
-          )}
-        </div>
-
-        {/* When this listing was last touched. A buyer scanning a grid wants to
-            know the stock is current, and an undated listing reads as stale
-            whether it is or not. */}
-        {updatedLabel && (
-          <p className="mt-3 text-[0.62rem] uppercase tracking-[0.18em] text-paper/35">
-            Updated {updatedLabel}
-          </p>
-        )}
-
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-paper/10 pt-5 mt-6">
-          <div>
-            <p className="text-[0.62rem] uppercase tracking-[0.2em] text-paper/40">
-              {priceLabel}
-            </p>
-            <p className="mt-1 font-display text-xl font-medium text-paper">
-              {priceMain}
-            </p>
-            {priceSub && (
-              <p className="text-xs text-paper/55">or {priceSub}</p>
+          <div className="absolute left-3.5 right-36 top-3.5 flex flex-wrap gap-2">
+            {isNew && !statusLabel && (
+              <Badge tone="gold" className="gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                New
+              </Badge>
+            )}
+            {/* The Signature headline already says sale or rent, and the
+                section heading already says featured. */}
+            {!sig && <Badge tone="dark">{badgeLabel}</Badge>}
+            {!sig && property.is_featured && (
+              <Badge tone="gold">Featured</Badge>
             )}
           </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper/25 text-paper transition-colors duration-300 group-hover:border-paper group-hover:bg-paper group-hover:text-ink">
-            <ArrowUpRight className="h-4 w-4" />
-          </span>
+          {property.reference && (
+            <span className="absolute right-14 top-3.5 rounded-full border border-paper/20 bg-black/55 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-paper backdrop-blur-md">
+              {property.reference}
+            </span>
+          )}
+          {statusLabel && (
+            // The one place colour breaks the monochrome system: a sold listing
+            // has to read as sold at a glance, from a thumbnail, on a phone.
+            <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+              <span
+                className={`-rotate-6 rounded-lg border-2 border-white/90 px-8 py-3 text-2xl font-extrabold uppercase tracking-[0.25em] text-white shadow-2xl ${
+                  property.status === "reserved" ? "bg-amber-500" : "bg-red-600"
+                }`}
+              >
+                {statusLabel}
+              </span>
+            </div>
+          )}
         </div>
-      </div>
-    </Link>
+
+        <div className="flex flex-1 flex-col px-6 pb-6 pt-3">
+          <div className="text-[0.66rem] uppercase tracking-[0.22em] text-paper/45">
+            {area?.name ?? "Phuket"} · {property.property_type}
+          </div>
+          <h3 className="mt-2.5 font-display text-lg font-medium leading-snug text-paper">
+            {property.title}
+          </h3>
+
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-paper/55">
+            {property.bedrooms > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <BedDouble className="h-4 w-4 text-paper/40" />
+                {property.bedrooms} {isHotel(property) ? "Rooms" : "Bed"}
+              </span>
+            )}
+            {property.bathrooms > 0 && !isHotel(property) && (
+              <span className="inline-flex items-center gap-1.5">
+                <Bath className="h-4 w-4 text-paper/40" />
+                {property.bathrooms} Bath
+              </span>
+            )}
+            {(property.living_area || property.land_area) && (
+              <span className="inline-flex items-center gap-1.5">
+                <Maximize className="h-4 w-4 text-paper/40" />
+                {property.living_area ?? property.land_area} m²
+              </span>
+            )}
+          </div>
+
+          {/* When this listing was last touched. A buyer scanning a grid wants to
+              know the stock is current, and an undated listing reads as stale
+              whether it is or not. */}
+          {updatedLabel && (
+            <p className="mt-3 text-[0.62rem] uppercase tracking-[0.18em] text-paper/35">
+              Updated {updatedLabel}
+            </p>
+          )}
+
+          <div className="mt-auto flex items-end justify-between gap-3 border-t border-paper/10 pt-5 mt-6">
+            <div>
+              <p className="text-[0.62rem] uppercase tracking-[0.2em] text-paper/40">
+                {priceLabel}
+              </p>
+              <p className="mt-1 font-display text-xl font-medium text-paper">
+                {priceMain}
+              </p>
+              {priceSub && (
+                <p className="text-xs text-paper/55">or {priceSub}</p>
+              )}
+            </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper/25 text-paper transition-colors duration-300 group-hover:border-paper group-hover:bg-paper group-hover:text-ink">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </div>
+        </div>
+      </Link>
+    </div>
   );
 }

@@ -16,6 +16,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { Gallery } from "@/components/property/gallery";
+import { SaveButton } from "@/components/property/save-button";
 import { ListingProse } from "@/components/property/listing-prose";
 import { MapEmbed } from "@/components/property/map-embed";
 import { PropertyGrid } from "@/components/property/property-grid";
@@ -241,6 +242,13 @@ export default async function PropertyDetailPage({
               {isBoth && (
                 <p className="mt-1 text-sm text-paper/70">or {rentStr}</p>
               )}
+              {/* Beside the price, where the "not today, but keep it" decision
+                  is actually made. */}
+              <SaveButton
+                id={property.id}
+                variant="pill"
+                className="mt-4"
+              />
             </div>
           </div>
         </Container>

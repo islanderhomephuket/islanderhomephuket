@@ -7,7 +7,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api"],
+      // /saved renders from the visitor's own localStorage: there is nothing
+      // on it for a crawler to see.
+      disallow: ["/admin", "/api", "/saved"],
     },
     sitemap: `${base}/sitemap.xml`,
   };
