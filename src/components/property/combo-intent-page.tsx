@@ -7,12 +7,15 @@
  * areas — so the combination layer is connected rather than orphaned.
  */
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PropertyGrid } from "@/components/property/property-grid";
+import { IntentResults } from "@/components/property/intent-results";
 import { ButtonLink } from "@/components/ui/button";
 import { AREAS } from "@/lib/constants";
+import { stripToCardFields } from "@/lib/data";
 import {
   comboHeading,
   comboPath,
@@ -126,10 +129,23 @@ export function ComboIntentPage({
 
       <section className="bg-charcoal py-14">
         <Container>
-          <PropertyGrid
-            properties={properties}
-            emptyMessage={`No ${type.singular}s ${verb} in ${area.name} at the moment.`}
-          />
+          {/* One area by definition, so the zone picker drops out of the
+              bar on its own and what is left is price and sort. */}
+          <Suspense
+            fallback={
+              <PropertyGrid
+                properties={properties}
+                emptyMessage={`No ${type.singular}s ${verb} in ${area.name} at the moment.`}
+              />
+            }
+          >
+            <IntentResults
+              properties={stripToCardFields(properties)}
+              areas={[area]}
+              listingType={intent === "rent" ? "rent" : "sale"}
+              noun={`${type.singular}s`}
+            />
+          </Suspense>
 
           <div className="mt-12 flex flex-wrap gap-4">
             <ButtonLink href={`/${intent}/${area.slug}`} variant="outline">

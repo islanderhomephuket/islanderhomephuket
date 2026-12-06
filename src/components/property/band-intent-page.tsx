@@ -7,12 +7,15 @@
  * and links across to the other bands so nobody hits a dead end.
  */
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PropertyGrid } from "@/components/property/property-grid";
+import { IntentResults } from "@/components/property/intent-results";
 import { ButtonLink } from "@/components/ui/button";
 import { AREAS } from "@/lib/constants";
+import { stripToCardFields } from "@/lib/data";
 import {
   bandsFor,
   bandHeading,
@@ -116,10 +119,23 @@ export function BandIntentPage({
 
       <section className="bg-charcoal py-14">
         <Container>
-          <PropertyGrid
-            properties={properties}
-            emptyMessage={`No ${type.singular}s under ${band.cap}${per} at the moment.`}
-          />
+          {/* The unfiltered grid is the server-rendered fallback, so a
+              crawler is still served every listing on the page. */}
+          <Suspense
+            fallback={
+              <PropertyGrid
+                properties={properties}
+                emptyMessage={`No ${type.singular}s under ${band.cap}${per} at the moment.`}
+              />
+            }
+          >
+            <IntentResults
+              properties={stripToCardFields(properties)}
+              areas={byArea.map((g) => g.area)}
+              listingType={intent === "rent" ? "rent" : "sale"}
+              noun={`${type.singular}s`}
+            />
+          </Suspense>
 
           {byArea.length > 1 && (
             <div className="mt-12">

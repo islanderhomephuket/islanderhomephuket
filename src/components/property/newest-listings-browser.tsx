@@ -1,14 +1,18 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { X } from "lucide-react";
 import { PropertyGrid } from "@/components/property/property-grid";
 import {
-  bandsForIntent,
+  PriceRangeFields,
+  Select,
+} from "@/components/property/property-filters";
+import { AREAS } from "@/lib/constants";
+import {
   filterNewest,
   filterNewestByIntent,
   getNewestBand,
-  matchesNewestBand,
+  newestBandPrice,
   type NewestIntent,
 } from "@/lib/newest-filters";
 import type { Property } from "@/lib/types";
@@ -50,12 +54,13 @@ const getSearch = () => window.location.search;
 /** No query string on the server, so the first paint is the unfiltered list. */
 const getServerSearch = () => "";
 
-function writeSearch(intent: NewestIntent, bandId: string | null) {
+/** Set the keys given, drop the ones set to nothing, leave the rest alone. */
+function writeSearch(updates: Record<string, string | null | undefined>) {
   const params = new URLSearchParams(window.location.search);
-  if (intent === "all") params.delete("for");
-  else params.set("for", intent);
-  if (bandId) params.set("price", bandId);
-  else params.delete("price");
+  Object.entries(updates).forEach(([key, value]) => {
+    if (value) params.set(key, value);
+    else params.delete(key);
+  });
   const qs = params.toString();
   window.history.replaceState(
     null,
@@ -66,8 +71,9 @@ function writeSearch(intent: NewestIntent, bandId: string | null) {
 }
 
 /**
- * The filtered half of the Newest page: the sale/rent split, the price band,
- * and the grid itself.
+ * The filtered half of the Newest page: the sale/rent split, zone, a min–max
+ * price, sort, and the grid itself. Same four controls as every other listing
+ * page on the site, so the habit carries from one to the next.
  *
  * It is handed the whole window and filters in the browser rather than through
  * a new query, for two reasons. The page stays statically rendered, so every
@@ -95,12 +101,20 @@ export function NewestListingsBrowser({
     getSearch,
     getServerSearch,
   );
+  // The price inputs are uncontrolled, so clearing the URL is not enough to
+  // empty them — remounting them is.
+  const [resetKey, setResetKey] = useState(0);
+
   const params = new URLSearchParams(search);
   const raw = params.get("for");
   const intent: NewestIntent = isIntent(raw) ? raw : "all";
-  // A band only means something inside an intent — ฿25K of rent has none in the
-  // sale list — so an unknown or mismatched one is simply dropped.
+  // ?price=<band> is how this page used to filter. The bands are gone from the
+  // bar, but links already sent to clients still carry one, so it still counts.
   const bandId = getNewestBand(intent, params.get("price"))?.id ?? null;
+  const areaSlug = params.get("area") ?? "";
+  const minPrice = params.get("minPrice") ?? "";
+  const maxPrice = params.get("maxPrice") ?? "";
+  const sort = params.get("sort") ?? "newest";
 
   const counts = useMemo(
     () => ({
@@ -111,31 +125,67 @@ export function NewestListingsBrowser({
     [properties],
   );
 
-  /**
-   * Only the bands that actually hold something. A phone selector offering
-   * "฿20M – ฿50M (0)" costs a tap to discover it is empty.
-   */
-  const bands = useMemo(() => {
-    if (intent === "all") return [];
+  /** Only the zones holding something on this side of the market. */
+  const zones = useMemo(() => {
     const inIntent = filterNewestByIntent(properties, intent);
-    return bandsForIntent(intent)
-      .map((band) => ({
-        band,
-        count: inIntent.filter((p) => matchesNewestBand(p, intent, band)).length,
-      }))
-      .filter((b) => b.count > 0);
+    return AREAS.map((area) => ({
+      area,
+      count: inIntent.filter((p) => p.area_slug === area.slug).length,
+    })).filter((z) => z.count > 0);
   }, [properties, intent]);
 
-  const matching = useMemo(
-    () => filterNewest(properties, intent, bandId),
-    [properties, intent, bandId],
-  );
+  const matching = useMemo(() => {
+    let out = filterNewest(properties, intent, bandId);
+    if (areaSlug) out = out.filter((p) => p.area_slug === areaSlug);
+
+    /**
+     * The figure this listing is compared on. Under "All" a sale price and a
+     * monthly rent sit in one list and there is no shared axis — which is why
+     * the price fields only appear once a side is chosen. Null means the
+     * listing has no comparable number (unpriced, or a nightly rate).
+     */
+    const priceOf = (p: Property) =>
+      intent === "all" ? (p.price ?? null) : newestBandPrice(p, intent);
+
+    const min = Number(minPrice);
+    const max = Number(maxPrice);
+    if (minPrice && Number.isFinite(min))
+      out = out.filter((p) => {
+        const v = priceOf(p);
+        return v != null && v >= min;
+      });
+    if (maxPrice && Number.isFinite(max))
+      out = out.filter((p) => {
+        const v = priceOf(p);
+        return v != null && v <= max;
+      });
+
+    if (sort === "price-asc" || sort === "price-desc") {
+      const dir = sort === "price-asc" ? 1 : -1;
+      out = [...out].sort((a, b) => {
+        const x = priceOf(a);
+        const y = priceOf(b);
+        // Nothing to compare: those go last whichever way the list is sorted.
+        if (x == null) return y == null ? 0 : 1;
+        if (y == null) return -1;
+        return (x - y) * dir;
+      });
+    }
+    return out;
+  }, [properties, intent, bandId, areaSlug, minPrice, maxPrice, sort]);
+
   const shown = matching.slice(0, cap);
-  const filtered = intent !== "all" || bandId != null;
+  const filtered =
+    intent !== "all" ||
+    bandId != null ||
+    areaSlug !== "" ||
+    minPrice !== "" ||
+    maxPrice !== "" ||
+    sort !== "newest";
 
   return (
     <>
-      <div className="flex flex-col gap-4 border border-sand bg-ink p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border border-sand bg-ink p-4 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="group"
           aria-label="For sale or for rent"
@@ -147,9 +197,17 @@ export function NewestListingsBrowser({
               <button
                 key={id}
                 type="button"
-                // Switching sides drops the price band rather than silently
-                // emptying the page with a cap from the other market.
-                onClick={() => writeSearch(id, null)}
+                // Switching sides drops the price rather than silently emptying
+                // the page with a ceiling from the other market.
+                onClick={() => {
+                  writeSearch({
+                    for: id === "all" ? null : id,
+                    price: null,
+                    minPrice: null,
+                    maxPrice: null,
+                  });
+                  setResetKey((n) => n + 1);
+                }}
                 aria-pressed={active}
                 className={cn(
                   "whitespace-nowrap rounded-full px-3.5 py-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] transition-colors sm:px-4 sm:text-xs sm:tracking-[0.16em]",
@@ -173,29 +231,60 @@ export function NewestListingsBrowser({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          {zones.length > 1 && (
+            <Select
+              value={areaSlug}
+              onChange={(v) => writeSearch({ area: v || null })}
+              ariaLabel="Zone"
+            >
+              <option value="">All zones</option>
+              {zones.map(({ area, count }) => (
+                <option key={area.slug} value={area.slug}>
+                  {area.name} ({count})
+                </option>
+              ))}
+            </Select>
+          )}
+
           {intent === "all" ? (
             <p className="text-xs text-paper/40">
               Pick For Sale or For Rent to filter by price
             </p>
           ) : (
-            <select
-              aria-label="Price range"
-              value={bandId ?? ""}
-              onChange={(e) => writeSearch(intent, e.target.value || null)}
-              className="h-11 min-w-[11rem] border border-sand bg-charcoal px-3 text-sm text-paper outline-none focus:border-gold"
-            >
-              <option value="">Any price</option>
-              {bands.map(({ band, count }) => (
-                <option key={band.id} value={band.id}>
-                  {band.label} ({count})
-                </option>
-              ))}
-            </select>
+            <div key={`${intent}-${resetKey}`} className="contents">
+              <PriceRangeFields
+                listingType={intent}
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+                onChange={(u) => writeSearch(u)}
+              />
+            </div>
           )}
+
+          <Select
+            value={sort}
+            onChange={(v) => writeSearch({ sort: v === "newest" ? null : v })}
+            ariaLabel="Sort"
+          >
+            <option value="newest">Newest</option>
+            <option value="price-asc">Price ↑</option>
+            <option value="price-desc">Price ↓</option>
+          </Select>
+
           {filtered && (
             <button
               type="button"
-              onClick={() => writeSearch("all", null)}
+              onClick={() => {
+                writeSearch({
+                  for: null,
+                  price: null,
+                  area: null,
+                  minPrice: null,
+                  maxPrice: null,
+                  sort: null,
+                });
+                setResetKey((n) => n + 1);
+              }}
               className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-gold-dark hover:text-paper"
             >
               <X className="h-3.5 w-3.5" /> Clear
@@ -217,7 +306,7 @@ export function NewestListingsBrowser({
           properties={shown}
           emptyMessage={
             filtered
-              ? "Nothing new in that price range this period. Try Any price, the other side of the market, or This Month."
+              ? "Nothing new matches those filters this period. Try a wider price range, another zone, or This Month."
               : emptyMessage
           }
         />

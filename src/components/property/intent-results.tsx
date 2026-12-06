@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useTransition } from "react";
+import { useCallback, useMemo, useTransition, type ReactNode } from "react";
 import { X } from "lucide-react";
 import type { AreaInfo } from "@/lib/constants";
 import type { Property } from "@/lib/types";
@@ -26,12 +26,19 @@ export function IntentResults({
   areas,
   listingType,
   noun,
+  unfiltered,
 }: {
   properties: Property[];
   /** Only the zones that actually have a listing on this page. */
   areas: AreaInfo[];
   listingType: "sale" | "rent";
   noun: string;
+  /**
+   * What the page shows before anyone narrows anything — the area-grouped view
+   * on /rent/condos, for instance. The flat, filtered grid takes over the
+   * moment a filter is set, and comes back to this when they clear it.
+   */
+  unfiltered?: ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -163,14 +170,18 @@ export function IntentResults({
       )}
 
       <div className="mt-6">
-        <PropertyGrid
-          properties={results}
-          emptyMessage={
-            searching
-              ? `No ${noun} match those filters. Try a wider price range, or clear the filters.`
-              : `No ${noun} on the books at the moment.`
-          }
-        />
+        {!searching && unfiltered ? (
+          unfiltered
+        ) : (
+          <PropertyGrid
+            properties={results}
+            emptyMessage={
+              searching
+                ? `No ${noun} match those filters. Try a wider price range, or clear the filters.`
+                : `No ${noun} on the books at the moment.`
+            }
+          />
+        )}
       </div>
     </>
   );

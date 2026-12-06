@@ -6,13 +6,15 @@
  * here, that type in that area over there.
  */
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PropertyGrid } from "@/components/property/property-grid";
+import { IntentResults } from "@/components/property/intent-results";
 import { ButtonLink } from "@/components/ui/button";
 import { AREAS, type AreaInfo } from "@/lib/constants";
-import { getProperties } from "@/lib/data";
+import { getProperties, stripToCardFields } from "@/lib/data";
 import { comboPath } from "@/lib/area-type-pages";
 import { bandsFor } from "@/lib/price-band-pages";
 import {
@@ -95,6 +97,52 @@ export async function TypeIntentPage({
   ]);
   const itemList = listingItemListJsonLd(properties, heading, `/${intent}/${type.slug}`);
 
+  /**
+   * The area-by-area view. It is what the page shows until someone filters,
+   * and it is the server-rendered fallback behind the filter bar, so a crawler
+   * is still served every area block and its links.
+   */
+  const grouped = (
+    <>
+    {byArea.length === 0 ? (
+      <PropertyGrid
+        properties={[]}
+        emptyMessage={`No ${type.singular}s ${verb} at the moment. Send us your requirements and we will look off-market.`}
+      />
+    ) : (
+      <div className="space-y-20">
+        {byArea.map(({ area, items }) => (
+          <div key={area.slug}>
+            <SectionHeading
+              kicker={`${items.length} ${items.length === 1 ? type.singular : `${type.singular}s`}`}
+              title={
+                <Link href={areaHref(area)} className="hover:text-gold">
+                  {area.name}
+                </Link>
+              }
+              description={area.tagline}
+            />
+            <div className="mt-8">
+              <PropertyGrid properties={items.slice(0, PER_AREA)} />
+            </div>
+            <p className="mt-6">
+              <Link
+                href={areaHref(area)}
+                className="text-sm font-semibold uppercase tracking-[0.14em] text-gold hover:underline"
+              >
+                {items.length > PER_AREA
+                  ? `See all ${items.length} ${type.singular}s in ${area.name}`
+                  : `${type.plural} ${verb} in ${area.name}`}{" "}
+                →
+              </Link>
+            </p>
+          </div>
+        ))}
+      </div>
+    )}
+    </>
+  );
+
   return (
     <>
       <script
@@ -153,42 +201,15 @@ export async function TypeIntentPage({
       {/* Listings, grouped by area */}
       <section className="bg-charcoal py-14">
         <Container>
-          {byArea.length === 0 ? (
-            <PropertyGrid
-              properties={[]}
-              emptyMessage={`No ${type.singular}s ${verb} at the moment. Send us your requirements and we will look off-market.`}
+          <Suspense fallback={grouped}>
+            <IntentResults
+              properties={stripToCardFields(properties)}
+              areas={byArea.map((g) => g.area)}
+              listingType={intent === "rent" ? "rent" : "sale"}
+              noun={`${type.singular}s`}
+              unfiltered={grouped}
             />
-          ) : (
-            <div className="space-y-20">
-              {byArea.map(({ area, items }) => (
-                <div key={area.slug}>
-                  <SectionHeading
-                    kicker={`${items.length} ${items.length === 1 ? type.singular : `${type.singular}s`}`}
-                    title={
-                      <Link href={areaHref(area)} className="hover:text-gold">
-                        {area.name}
-                      </Link>
-                    }
-                    description={area.tagline}
-                  />
-                  <div className="mt-8">
-                    <PropertyGrid properties={items.slice(0, PER_AREA)} />
-                  </div>
-                  <p className="mt-6">
-                    <Link
-                      href={areaHref(area)}
-                      className="text-sm font-semibold uppercase tracking-[0.14em] text-gold hover:underline"
-                    >
-                      {items.length > PER_AREA
-                        ? `See all ${items.length} ${type.singular}s in ${area.name}`
-                        : `${type.plural} ${verb} in ${area.name}`}{" "}
-                      →
-                    </Link>
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
+          </Suspense>
 
           {type.notes && type.notes.length > 0 && (
             <div className="mt-14 max-w-3xl">

@@ -4,14 +4,16 @@
  * across every area. See `src/lib/feature-pages.ts` for why they exist.
  */
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PropertyGrid } from "@/components/property/property-grid";
+import { IntentResults } from "@/components/property/intent-results";
 import { ButtonLink } from "@/components/ui/button";
 import { MoneyPageGuide, moneyPageMeta } from "@/components/property/money-page-guide";
 import { AREAS } from "@/lib/constants";
-import { getProperties } from "@/lib/data";
+import { getProperties, stripToCardFields } from "@/lib/data";
 import {
   LISTED_FEATURE_PAGES,
   featurePath,
@@ -117,10 +119,23 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
 
       <section className="bg-charcoal py-14">
         <Container>
-          <PropertyGrid
-            properties={properties}
-            emptyMessage={`No matching ${noun[1]} at the moment.`}
-          />
+          {/* The unfiltered grid is the server-rendered fallback, so a
+              crawler is still served every listing on the page. */}
+          <Suspense
+            fallback={
+              <PropertyGrid
+                properties={properties}
+                emptyMessage={`No matching ${noun[1]} at the moment.`}
+              />
+            }
+          >
+            <IntentResults
+              properties={stripToCardFields(properties)}
+              areas={byArea.map((a) => a.area)}
+              listingType={rent ? "rent" : "sale"}
+              noun={noun[1]}
+            />
+          </Suspense>
 
           {byArea.length > 1 && (
             <div className="mt-12">
