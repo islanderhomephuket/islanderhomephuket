@@ -41,15 +41,25 @@ export async function POST(request: Request) {
   }
 
   const name = str(body.name, 120);
-  const email = body.email;
   const phone = str(body.phone, 60) || null;
+  const email = str(body.email, 160);
 
   if (!name) {
     return NextResponse.json({ error: "Please enter your name." }, { status: 422 });
   }
-  if (!isEmail(email)) {
+  // A WhatsApp number alone is enough: this market answers on WhatsApp, and
+  // an email we insisted on was the last thing standing between a brief and
+  // us. Six digits is the shortest thing that could be a phone number.
+  const hasPhone = (phone ?? "").replace(/\D/g, "").length >= 6;
+  if (email && !isEmail(email)) {
     return NextResponse.json(
-      { error: "Please enter a valid email address." },
+      { error: "That email address doesn't look right." },
+      { status: 422 },
+    );
+  }
+  if (!hasPhone && !email) {
+    return NextResponse.json(
+      { error: "Please leave a WhatsApp number or an email so we can reply." },
       { status: 422 },
     );
   }
@@ -101,6 +111,9 @@ export async function POST(request: Request) {
 
   const { error } = await supabase.from("leads").insert({
     name,
+    // `leads.email` is NOT NULL (supabase/schema.sql) and nothing here can
+    // run DDL, so "none given" is stored as the empty string. Everything that
+    // reads a lead treats an empty email as absent.
     email,
     phone,
     message,

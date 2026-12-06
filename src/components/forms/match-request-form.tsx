@@ -82,6 +82,14 @@ export function MatchRequestForm({ source = "request-page" }: { source?: string 
     const form = event.currentTarget;
     const data = new FormData(form);
 
+    const phone = String(data.get("phone") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    if (!phone && !email) {
+      setStatus("error");
+      setError("Please leave a WhatsApp number or an email so we can reply.");
+      return;
+    }
+
     try {
       const res = await fetch("/api/match-request", {
         method: "POST",
@@ -91,8 +99,8 @@ export function MatchRequestForm({ source = "request-page" }: { source?: string 
           areas,
           bedrooms,
           name: data.get("name"),
-          email: data.get("email"),
-          phone: data.get("phone"),
+          email,
+          phone,
           budget: data.get("budget"),
           term: intent === "rent" ? data.get("term") : "",
           move_in: data.get("move_in"),
@@ -241,34 +249,39 @@ export function MatchRequestForm({ source = "request-page" }: { source?: string 
       </Group>
 
       <div className="border-t border-paper/10 pt-7">
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Group label="Your name" required>
+        <Group label="Your name" required>
+          <input
+            name="name"
+            required
+            placeholder="Your name"
+            className="h-12 w-full border border-sand bg-ink px-4 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-gold"
+          />
+        </Group>
+        {/* A WhatsApp number on its own is enough. Most of this market
+            answers on WhatsApp and never opens the email they gave us, and
+            an email field marked * was turning those people away at the last
+            step of the form. */}
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <Group label="Phone / WhatsApp">
             <input
-              name="name"
-              required
-              placeholder="Your name"
+              name="phone"
+              inputMode="tel"
+              placeholder="+66 …"
               className="h-12 w-full border border-sand bg-ink px-4 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-gold"
             />
           </Group>
-          <Group label="Email" required>
+          <Group label="Email">
             <input
               name="email"
               type="email"
-              required
               placeholder="you@email.com"
               className="h-12 w-full border border-sand bg-ink px-4 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-gold"
             />
           </Group>
         </div>
-        <div className="mt-5">
-          <Group label="Phone / WhatsApp" hint="The fastest way for us to reach you">
-            <input
-              name="phone"
-              placeholder="+66 …"
-              className="h-12 w-full border border-sand bg-ink px-4 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-gold"
-            />
-          </Group>
-        </div>
+        <p className="mt-3 text-xs text-paper/45">
+          Either one is enough — WhatsApp gets you the fastest answer.
+        </p>
       </div>
 
       {status === "error" && <p className="text-sm text-red-400">{error}</p>}

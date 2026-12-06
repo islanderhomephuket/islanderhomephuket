@@ -49,12 +49,16 @@ export default async function AdminLeadsPage() {
                     </span>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink/60">
-                    <a
-                      href={`mailto:${lead.email}`}
-                      className="inline-flex items-center gap-1.5 hover:text-gold-dark"
-                    >
-                      <Mail className="h-3.5 w-3.5" /> {lead.email}
-                    </a>
+                    {/* Phone-only leads store an empty email; an empty
+                        mailto: link is worse than no link. */}
+                    {lead.email && (
+                      <a
+                        href={`mailto:${lead.email}`}
+                        className="inline-flex items-center gap-1.5 hover:text-gold-dark"
+                      >
+                        <Mail className="h-3.5 w-3.5" /> {lead.email}
+                      </a>
+                    )}
                     {lead.phone && (
                       <a
                         href={`tel:${lead.phone}`}

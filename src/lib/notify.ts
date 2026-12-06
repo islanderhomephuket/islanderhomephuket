@@ -13,6 +13,21 @@
 
 const API = "https://api.telegram.org";
 
+/**
+ * A number as WhatsApp wants it, or null if it can't be one.
+ *
+ * A Thai mobile is written 08x… locally and 66 8x… internationally, so a
+ * leading 0 on a 9–10 digit number is dropped in favour of 66. Anything
+ * already carrying a country code is left as its digits.
+ */
+function waLink(phone: string): string | null {
+  let digits = phone.replace(/\D/g, "").replace(/^00/, "");
+  if (digits.startsWith("0")) digits = `66${digits.slice(1)}`;
+  return digits.length >= 8 && digits.length <= 15
+    ? `https://wa.me/${digits}`
+    : null;
+}
+
 /** Telegram's HTML mode only cares about these three. */
 function esc(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -20,6 +35,7 @@ function esc(value: string): string {
 
 export type LeadAlert = {
   name: string;
+  /** Empty when the visitor left only a phone number. */
   email: string;
   phone?: string | null;
   message?: string | null;
@@ -46,8 +62,18 @@ function render(lead: LeadAlert): string {
       : `<b>ผ่าน:</b> ${esc(lead.source || "website")}`,
   );
 
-  lines.push(`<b>อีเมล:</b> ${esc(lead.email)}`);
-  if (lead.phone) lines.push(`<b>เบอร์:</b> ${esc(lead.phone)}`);
+  // A lead may now arrive with a phone and no email, so neither line is
+  // guaranteed. The number is a wa.me link: a phone-only lead is answered in
+  // one tap from the alert itself.
+  if (lead.email) lines.push(`<b>อีเมล:</b> ${esc(lead.email)}`);
+  if (lead.phone) {
+    const chat = waLink(lead.phone);
+    lines.push(
+      chat
+        ? `<b>เบอร์:</b> <a href="${chat}">${esc(lead.phone)}</a>`
+        : `<b>เบอร์:</b> ${esc(lead.phone)}`,
+    );
+  }
 
   const message = (lead.message || "").trim();
   if (message) {
