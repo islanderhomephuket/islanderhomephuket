@@ -10,7 +10,9 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Suspense } from "react";
 import { PropertyGrid } from "@/components/property/property-grid";
+import { IntentResults } from "@/components/property/intent-results";
 import { ButtonLink } from "@/components/ui/button";
 import { AREAS } from "@/lib/constants";
 import { amenityPagesFor, type AmenityPage } from "@/lib/amenity-pages";
@@ -97,10 +99,22 @@ export function AmenityIntentPage({
 
       <section className="bg-charcoal py-14">
         <Container>
-          <PropertyGrid
-            properties={properties}
-            emptyMessage={`No ${page.noun} on the books at the moment.`}
-          />
+          {/* Unfiltered grid is the server-rendered fallback, so crawlers see every listing. */}
+          <Suspense
+            fallback={
+              <PropertyGrid
+                properties={properties}
+                emptyMessage={`No ${page.noun} on the books at the moment.`}
+              />
+            }
+          >
+            <IntentResults
+              properties={properties}
+              areas={byArea.map((g) => g.area)}
+              listingType={intent === "rent" ? "rent" : "sale"}
+              noun={page.noun}
+            />
+          </Suspense>
 
           {byArea.length > 1 && (
             <div className="mt-12">

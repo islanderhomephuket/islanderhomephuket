@@ -30,6 +30,10 @@ const COVERS: Record<string, SignatureCover> = {
     headline: "Stunning\nPool Villa",
     image: `${MEDIA}/annara-luxury-pool-villa-cherng-talay-bt08/2.jpg`,
   },
+  "kamala-samsara-estate-villa-sara-6-bed-sea-view-pool-villa-1-5m-month": {
+    headline: "Sea View\nPool Villa",
+    sub: "Samsara Estate, Kamala",
+  },
   "phuket-town-hotel-lease-700k": {
     headline: "Old Town Hotel",
     image: "/signature/htl-001.jpg",

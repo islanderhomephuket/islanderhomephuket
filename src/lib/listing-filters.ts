@@ -35,7 +35,14 @@ export type ListingFilters = {
   sort?: Sort;
   /** Amenity slugs that must ALL be present — "pool", "furnished", "pets". */
   amenities?: AmenityFlag[];
+  /** Rentals only: "month" = monthly/yearly leases, "day" = nightly holiday rentals. */
+  period?: "month" | "day";
 };
+
+/** Nightly listings carry rent_period "day"; everything else is a monthly lease. */
+export function rentPeriodOf(p: Property): "month" | "day" {
+  return p.rent_period === "day" ? "day" : "month";
+}
 
 /** `?has=pool,furnished` — one parameter, so the URL stays short. */
 const AMENITY_PARAM = "has";
@@ -83,6 +90,8 @@ export function parseListingFilters(params: URLSearchParams): ListingFilters {
     query: params.get("q") || undefined,
     sort: (params.get("sort") as Sort) || "newest",
     amenities: amenityList(params.get(AMENITY_PARAM)),
+    period:
+      params.get("period") === "day" ? "day" : params.get("period") === "month" ? "month" : undefined,
   };
 }
 
@@ -96,6 +105,7 @@ export function isFiltering(f: ListingFilters): boolean {
       f.maxPrice != null ||
       f.query ||
       f.amenities?.length ||
+      f.period ||
       (f.sort && f.sort !== "newest"),
   );
 }
@@ -113,6 +123,7 @@ export function applyListingFilters(
 ): Property[] {
   let out = list;
   if (f.area) out = out.filter((p) => p.area_slug === f.area);
+  if (f.period && listingType === "rent") out = out.filter((p) => rentPeriodOf(p) === f.period);
   if (f.propertyType) {
     const want = normalizePropertyType(f.propertyType);
     out = out.filter((p) => normalizePropertyType(p.property_type) === want);

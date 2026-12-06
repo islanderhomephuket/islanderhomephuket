@@ -210,13 +210,16 @@ export function PriceRangeFields({
   minPrice,
   maxPrice,
   onChange,
+  suffix: suffixOverride,
 }: {
   listingType: "sale" | "rent";
+  /** Placeholder unit; defaults to "/mo" for rentals. */
+  suffix?: string;
   minPrice: string;
   maxPrice: string;
   onChange: (updates: { minPrice?: string; maxPrice?: string }) => void;
 }) {
-  const suffix = listingType === "rent" ? "/mo" : "";
+  const suffix = suffixOverride ?? (listingType === "rent" ? "/mo" : "");
   return (
     <div className="flex items-center gap-2">
       <PriceInput

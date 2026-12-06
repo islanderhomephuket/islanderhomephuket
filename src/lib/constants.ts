@@ -119,7 +119,8 @@ export const FEATURED_PINNED: string[] = [
   // Aceller sea-view corner resale (CND-395) - first Signature card at the user's request, 30/11/2026.
   "chalong-aceller-condo-sea-view-corner-resale-3-1m",
   "kathu-dcondo-reef-short-term-condo-20k",
-  "annara-luxury-pool-villa-cherng-talay-bt08",
+  // Villa SARA, Samsara Estate Kamala (KAM-004) - replaced Annara (BT08) at the user's request, 06/12/2026.
+  "kamala-samsara-estate-villa-sara-6-bed-sea-view-pool-villa-1-5m-month",
   // The user wants the Phuket Town hotel lease carried on the front page,
   // so it is pinned rather than left to fall off as newer listings arrive.
   "phuket-town-hotel-lease-700k",
