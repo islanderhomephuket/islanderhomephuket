@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { moneyPageMeta } from "@/components/property/money-page-guide";
+import { MoneyPageGuide, moneyPageMeta } from "@/components/property/money-page-guide";
 import { notFound } from "next/navigation";
 import {
   AreaIntentPage,
@@ -214,6 +214,12 @@ export default async function BuySegmentPage({
           area={target.area}
           intent="buy"
           properties={properties}
+        />
+        {/* Only areas with a guide (Thalang, Chalong) render anything here. */}
+        <MoneyPageGuide
+          path={`/buy/${target.area.slug}`}
+          properties={properties}
+          rent={false}
         />
         {/* Answers travel with the buyer; the structured data stays on /buy. */}
         <FaqSection faqs={BUY_FAQS.slice(0, 4)} structuredData={false} />

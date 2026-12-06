@@ -17,6 +17,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { AREAS, whatsappLink } from "@/lib/constants";
 import type { Property } from "@/lib/types";
+import { isFreehold } from "@/lib/feature-pages";
 
 /* ───────────────────────── stats ───────────────────────── */
 
@@ -197,6 +198,138 @@ function villaSaleGuide(o: {
                 foreign buyer&apos;s guide
               </A>
               ; we introduce an independent Thai lawyer before you commit.
+            </>
+          ),
+        },
+      ];
+    },
+    ask: o.ask,
+  };
+}
+
+/** "Villa", "House", "Condo" — how the area sale guides group the stock. */
+const saleKind = (p: Property) => {
+  const t = p.property_type ?? "";
+  if (/villa/i.test(t)) return "villa";
+  if (/condo|apartment/i.test(t)) return "condo";
+  if (/house/i.test(t)) return "house";
+  return "other";
+};
+
+/**
+ * Everything-for-sale guide for an area page (/buy/thalang): what is on the
+ * market by type, what it costs, what a foreigner can own, and the way into the
+ * narrower pages. Every figure comes from the live listings on the page.
+ */
+function areaSaleGuide(o: {
+  area: string;
+  slug: string;
+  intro: React.ReactNode;
+  ask: string;
+}): Guide {
+  const group = (ps: Property[]) => {
+    const of = (k: string) => ps.filter((p) => saleKind(p) === k);
+    return [
+      { key: "villa", label: "villas", list: of("villa") },
+      { key: "house", label: "houses & townhouses", list: of("house") },
+      { key: "condo", label: "condos", list: of("condo") },
+    ].filter((g) => g.list.length > 0);
+  };
+  const range = (list: Property[]) => {
+    const pr = prices(list);
+    return pr.length ? `${baht(pr[0], false)}–${baht(pr[pr.length - 1], false)}` : "";
+  };
+  return {
+    title: (s) => `Property for Sale in ${o.area}, Phuket: ${s.n} Villas, Houses & Condos`,
+    description: (s) =>
+      `${s.n} properties for sale in ${o.area}, Phuket — ${baht(s.min, false)} to ${baht(s.max, false)}, median ${baht(s.median, false)}.`,
+    kicker: "Buyer's guide",
+    heading: `Buying property in ${o.area}`,
+    body: (s, _r, ps) => {
+      const groups = group(ps);
+      const freehold = ps.filter(isFreehold).length;
+      return (
+        <>
+          {o.intro}
+          <p>
+            We have <strong>{s.n} properties for sale in {o.area}</strong> right now, from{" "}
+            {baht(s.min, false)} to {baht(s.max, false)}; the middle of the list is about{" "}
+            {baht(s.median, false)}.{" "}
+            {groups.map((g, i) => (
+              <span key={g.key}>
+                {g.list.length} {g.label} ({range(g.list)}, median{" "}
+                {baht(median(prices(g.list)), false)})
+                {i < groups.length - 1 ? (i === groups.length - 2 ? " and " : ", ") : "."}
+              </span>
+            ))}{" "}
+            {s.pools > 0 && <>{s.pools} have a private pool.</>}
+          </p>
+          <p>
+            <strong>What a foreigner can own here.</strong> A condo unit can be bought
+            freehold in your own name, within the building&apos;s 49% foreign quota. Land
+            cannot, so a villa or house is normally bought on a registered lease of up to 30
+            years per term.{" "}
+            {freehold > 0 && (
+              <>
+                {freehold} of the {o.area} listings are offered with a freehold title — see{" "}
+                <A href="/buy/freehold">freehold property for sale</A>.{" "}
+              </>
+            )}
+            The{" "}
+            <A href="/blog/buying-property-in-phuket-guide-for-foreigners">
+              foreign buyer&apos;s guide
+            </A>{" "}
+            covers taxes, fees and the checks to run before you pay.
+          </p>
+          <p>
+            Narrow it down: <A href={`/buy/${o.slug}/villas`}>{o.area} villas for sale</A>,{" "}
+            <A href="/buy/luxury-villas">luxury villas from ฿20M</A>,{" "}
+            <A href="/buy/sea-view">sea-view property</A>, or compare areas in{" "}
+            <A href="/blog/best-areas-to-buy-property-in-phuket">
+              the best areas to buy in Phuket
+            </A>
+            .
+          </p>
+        </>
+      );
+    },
+    faqs: (s, _r, ps) => {
+      const groups = group(ps);
+      const pools = ps
+        .filter(hasPool)
+        .sort((a, b) => Number(a.price) - Number(b.price));
+      return [
+        {
+          q: `How much does property in ${o.area} cost?`,
+          a: `On our current list, ${baht(s.min, false)} to ${baht(s.max, false)}, median ${baht(s.median, false)}. ${groups
+            .map((g) => `${g.label[0].toUpperCase()}${g.label.slice(1)}: ${g.list.length}, median ${baht(median(prices(g.list)), false)}`)
+            .join("; ")}.`,
+        },
+        ...(pools.length > 0
+          ? [
+              {
+                q: `What is the cheapest pool villa for sale in ${o.area}?`,
+                a: (
+                  <>
+                    {pools.length} properties here have a private pool. The most affordable
+                    right now: {listingLinks(pools, false, 5)}
+                  </>
+                ),
+              },
+            ]
+          : []),
+        {
+          q: `Can a foreigner buy property in ${o.area}?`,
+          a: (
+            <>
+              Yes — a condo freehold in your own name (within the 49% foreign quota), or a
+              villa or house on a registered lease of up to 30 years per term. Thai-company
+              structures with nominee shareholders are illegal. We introduce an independent
+              Thai lawyer before you commit; details in the{" "}
+              <A href="/blog/buying-property-in-phuket-guide-for-foreigners">
+                foreign buyer&apos;s guide
+              </A>
+              .
             </>
           ),
         },
@@ -705,6 +838,35 @@ const GUIDES: Record<string, Guide> = {
       </p>
     ),
     ask: "Hi Islander Home, I'm looking for a villa to buy in Chalong.",
+  }),
+
+  "/buy/thalang": areaSaleGuide({
+    area: "Thalang",
+    slug: "thalang",
+    intro: (
+      <p>
+        Thalang is the north of the island — from Pa Khlok and Ao Po on the quiet east
+        coast to Nai Yang and Mai Khao by the airport, with UWC Thailand in between. It
+        has bigger plots and more green space than the busier south, and a short drive to
+        the airport, Laguna and the west-coast beaches. More in the{" "}
+        <A href="/blog/thalang-phuket-area-guide-rent-and-buy">Thalang area guide</A>.
+      </p>
+    ),
+    ask: "Hi Islander Home, I'm looking for property to buy in Thalang / north Phuket.",
+  }),
+
+  "/buy/chalong": areaSaleGuide({
+    area: "Chalong",
+    slug: "chalong",
+    intro: (
+      <p>
+        Chalong sits in the middle of the south, around Chalong Bay and the pier for the
+        southern islands, below the Big Buddha hill. It is a practical base — Rawai, Nai
+        Harn and Kata on one side, Phuket Town on the other. More in the{" "}
+        <A href="/blog/chalong-phuket-area-guide-rent-and-buy">Chalong area guide</A>.
+      </p>
+    ),
+    ask: "Hi Islander Home, I'm looking for property to buy in Chalong.",
   }),
 
   "/buy/thalang/villas": villaSaleGuide({
