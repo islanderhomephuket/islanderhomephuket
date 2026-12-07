@@ -11,6 +11,7 @@ import { NOTION_PROPERTIES } from "./notion-data";
 import { MANUAL_LISTINGS } from "./manual-listings";
 import { normalizePropertyType } from "./property-type-pages";
 import { deriveAmenities } from "./amenities";
+import { parseAvailability } from "./availability";
 import type { BlogPost, Lead, Property, PropertyFilters } from "./types";
 
 /**
@@ -39,9 +40,18 @@ function withCover(p: Property): Property {
     images?.find((i) => i.is_cover)?.url ??
     images?.[0]?.url ??
     "/properties/villa-1.webp";
-  // Derived once here, where every query path passes, so the filter bar can
-  // work on a payload that carries no descriptions.
-  return { ...p, images, cover_image: cover, amenities: deriveAmenities(p) };
+  // Both derived once here, where every query path passes: the amenity flags
+  // and the date the home comes free live in the description, and the
+  // description does not survive `stripToCardFields`.
+  const free = parseAvailability(p.description);
+  return {
+    ...p,
+    images,
+    cover_image: cover,
+    amenities: deriveAmenities(p),
+    available_from: free?.date,
+    available_label: free?.label,
+  };
 }
 
 /**

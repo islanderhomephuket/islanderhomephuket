@@ -52,6 +52,13 @@ export interface Property {
    * working on pages that ship no descriptions.
    */
   amenities?: import("./amenities").AmenityFlag[];
+  /**
+   * When the home comes free again, read off the description on the server —
+   * there is no column for it. ISO date, so a card can check it against today.
+   */
+  available_from?: string;
+  /** How that date reads on the photo: "13 Dec", "Mid-Dec", "Mar". */
+  available_label?: string;
 }
 
 export interface Lead {

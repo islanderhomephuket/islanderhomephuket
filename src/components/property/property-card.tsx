@@ -5,7 +5,7 @@ import { isHotel, propertyPhrase } from "@/lib/seo";
 import { signatureCover } from "@/lib/signature";
 import type { Property } from "@/lib/types";
 import { AREAS } from "@/lib/constants";
-import { formatDateShort, formatRent, formatTHB } from "@/lib/utils";
+import { cn, formatDateShort, formatRent, formatTHB } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { SaveButton } from "@/components/property/save-button";
 
@@ -33,11 +33,28 @@ export function PropertyCard({
   const badgeLabel = isRent ? "For Rent" : isBoth ? "Sale / Rent" : "For Sale";
   const cover =
     sig?.image ?? property.cover_image ?? "/properties/villa-1.webp";
+  // One clock for the two things on this card that age: the New badge and
+  // the date the home comes free.
+  const now = Date.now();
   // "New" drops off by itself once the listing is a week old — nothing to
   // clear by hand. Pages revalidate hourly (or on POST /api/revalidate), so it can linger that long.
   const isNew =
     !!property.created_at &&
-    Date.now() - new Date(property.created_at).getTime() < NEW_LISTING_MS;
+    now - new Date(property.created_at).getTime() < NEW_LISTING_MS;
+  /**
+   * "Available 1 Mar" — a home that is let until March looks exactly like a
+   * free one in a grid of thumbnails, and the line that says otherwise is
+   * three paragraphs into a page nobody has opened yet. Read off the
+   * description on the server (see `lib/availability.ts`); checked against
+   * the clock here so a date that has passed drops off on its own, the way
+   * the New badge does, without waiting for a deploy.
+   */
+  const freeFrom =
+    property.available_from &&
+    property.available_label &&
+    new Date(`${property.available_from}T00:00:00Z`).getTime() > now
+      ? property.available_label
+      : null;
   // `updated_at` moves whenever the listing itself changes — price, copy,
   // photos, availability. Falls back to the day it was first published.
   const updatedLabel = formatDateShort(property.updated_at || property.created_at);
@@ -112,6 +129,19 @@ export function PropertyCard({
           {property.reference && (
             <span className="absolute right-14 top-3.5 rounded-full border border-paper/20 bg-black/55 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-paper backdrop-blur-md">
               {property.reference}
+            </span>
+          )}
+          {freeFrom && (
+            // Orange, and above the Rented stamp: this is the one thing on the
+            // card a let home still has to say. Signature covers keep their
+            // bottom edge for the headline, so it goes to the top there.
+            <span
+              className={cn(
+                "absolute z-20 inline-flex items-center rounded-full border border-orange-400/60 bg-black/70 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-orange-400 backdrop-blur-md",
+                sig ? "left-3.5 top-3.5" : "bottom-3.5 left-3.5",
+              )}
+            >
+              Available {freeFrom}
             </span>
           )}
           {statusLabel && (
