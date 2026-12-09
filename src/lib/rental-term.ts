@@ -24,6 +24,13 @@ export interface RentalTerm {
   label: string;
   /** The shortest let in months; 0 for nightly, null when only "short term". */
   months: number | null;
+  /**
+   * True when the owner wrote no term at all. A Phuket listing with nothing
+   * said about length is a yearly let — that is the house rule — so it is
+   * badged as one, but the word "only" is left off: the owner never shut
+   * that door, and it is not ours to shut on their behalf.
+   */
+  assumed?: boolean;
 }
 
 const WORD_NUMBERS: Record<string, number> = {
@@ -129,6 +136,10 @@ export function rentalTermSentence(term: RentalTerm): string {
     case "months":
       return `Minimum stay ${term.months} months — no shorter lets on this one.`;
     default:
+      // Assumed, so it is phrased as what we expect rather than as the
+      // owner's refusal — they never said the word.
+      if (term.assumed)
+        return "Long term — this one is let on a 1 year lease.";
       return term.months && term.months > 12
         ? "Long lease only — the owner does not let this short term."
         : "Long term only — the owner lets this on a 1 year lease, not by the month.";
@@ -250,6 +261,10 @@ export function parseRentalTerm(p: {
   if (ONLY_YEAR.test(whole)) return labelFor(12);
 
   if (p.rent_period === "day") return labelFor(0);
-  if (p.rent_period === "year") return labelFor(12);
-  return null;
+
+  // Nothing said about length. In Phuket that is a yearly let — it is what
+  // the owner means when they quote a monthly figure and stop there — so the
+  // listing is badged "1 year lease", without the "only" that belongs to the
+  // owners who wrote it themselves.
+  return { ...labelFor(12), label: "1 year lease", assumed: true };
 }
