@@ -59,6 +59,14 @@ export interface Property {
   available_from?: string;
   /** How that date reads on the photo: "13 Dec", "Mid-Dec", "Mar". */
   available_label?: string;
+  /**
+   * The shortest let the owner will take, read off the description on the
+   * server (see `lib/rental-term.ts`). A tenant who needs one month should
+   * learn that from the card, not from our reply two days later.
+   */
+  rental_term?: import("./rental-term").RentalTermId;
+  /** How it reads on the card: "1 year lease only", "6 months minimum". */
+  rental_term_label?: string;
 }
 
 export interface Lead {

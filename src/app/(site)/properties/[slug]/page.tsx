@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Gallery } from "@/components/property/gallery";
 import { SaveButton } from "@/components/property/save-button";
 import { ListingProse } from "@/components/property/listing-prose";
+import { parseRentalTerm, rentalTermSentence } from "@/lib/rental-term";
 import { MapEmbed } from "@/components/property/map-embed";
 import { PropertyGrid } from "@/components/property/property-grid";
 import { ContactForm } from "@/components/forms/contact-form";
@@ -107,6 +108,14 @@ export default async function PropertyDetailPage({
   const related = await getRelatedProperties(property);
   const isBoth = property.listing_type === "both";
   const isRent = property.listing_type === "rent";
+  /**
+   * The shortest let the owner will take, said three times on this page:
+   * beside the price, lit up inside the description, and once more in the
+   * enquiry panel. Nearly every enquiry we answer and then drop is someone
+   * who wanted a month on a house let by the year, so by the time the
+   * WhatsApp button is in reach it should be impossible to have missed.
+   */
+  const term = parseRentalTerm(property);
   const saleStr = formatTHB(property.price);
   const rentStr = formatRent(
     isBoth ? property.rent_price : property.price,
@@ -115,7 +124,16 @@ export default async function PropertyDetailPage({
   const priceLabel = isRent ? "Rent" : isBoth ? "For Sale / Rent" : "Guide Price";
   const price = isRent ? rentStr : saleStr;
 
-  const enquiryMessage = `Hi Islander Home, I'm interested in "${property.title}" (Ref: ${property.reference ?? property.slug}). Please send more details.`;
+  // The term goes into the message the visitor sends us, not just onto the
+  // page they skimmed: it arrives in the chat in their own words, so the
+  // mismatch shows up in the first line instead of three replies later.
+  const enquiryMessage = [
+    `Hi Islander Home, I'm interested in "${property.title}" (Ref: ${property.reference ?? property.slug}).`,
+    term ? `Rental term: ${term.label}.` : null,
+    "Please send more details.",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const updatedLabel = formatDateShort(property.updated_at || property.created_at);
 
   const specs = [
@@ -241,6 +259,23 @@ export default async function PropertyDetailPage({
               </p>
               {isBoth && (
                 <p className="mt-1 text-sm text-paper/70">or {rentStr}</p>
+              )}
+              {/* Beside the price, and again inside the description below:
+                  the shortest let the owner will take. A tenant who needs one
+                  month on a yearly-only house should read it here, not in our
+                  reply two days later. */}
+              {term && (
+                <p className="mt-3 flex justify-end">
+                  <span
+                    className={`inline-flex items-center rounded-full border px-3.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] ${
+                      term.id === "year"
+                        ? "border-paper bg-paper text-ink"
+                        : "border-paper/30 text-paper/75"
+                    }`}
+                  >
+                    {term.label}
+                  </span>
+                </p>
               )}
               {/* Beside the price, where the "not today, but keep it" decision
                   is actually made. */}
@@ -390,6 +425,14 @@ export default async function PropertyDetailPage({
                   Speak with an Islander Home advisor — viewings arranged at your
                   convenience.
                 </p>
+
+                {/* In the way of the WhatsApp button on purpose. */}
+                {term && (
+                  <p className="mt-4 flex items-start gap-2.5 rounded-xl border border-paper/20 bg-paper/[0.06] px-4 py-3 text-sm leading-relaxed text-paper">
+                    <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-paper/55" />
+                    <span>{rentalTermSentence(term)}</span>
+                  </p>
+                )}
 
                 <div data-cta="listing" className="mt-5 grid grid-cols-2 gap-3">
                   <a

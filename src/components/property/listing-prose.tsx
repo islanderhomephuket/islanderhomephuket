@@ -15,9 +15,17 @@
  * paragraph spacing.
  */
 
+import { statesRentalTerm, TERMS_HEADING } from "@/lib/rental-term";
+
 type Block =
   | { kind: "heading"; text: string }
-  | { kind: "list"; items: string[] }
+  /**
+   * "terms" marks a list sitting under a "Rental terms:" heading. Its term
+   * lines are picked out when rendered: the one line a tenant needs before
+   * writing to us — "Only 1 year lease" — used to read like every other
+   * bullet in a list of deposits and utility rates, so nobody read it.
+   */
+  | { kind: "list"; items: string[]; terms: boolean }
   | { kind: "para"; text: string };
 
 const BULLET = /^\s*[-•*]\s+(.*)$/;
@@ -41,6 +49,7 @@ function headingText(line: string): string | null {
 
 export function parseListingProse(text: string): Block[] {
   const blocks: Block[] = [];
+  let heading: string | null = null;
 
   for (const raw of (text ?? "").split(/\n\s*\n/)) {
     const lines = raw.split("\n").map((l) => l.trimEnd()).filter((l) => l.trim());
@@ -50,6 +59,7 @@ export function parseListingProse(text: string): Block[] {
     // paragraph it introduces, so peel it off before classifying the rest.
     const head = headingText(lines[0]);
     if (head !== null) {
+      heading = head;
       blocks.push({ kind: "heading", text: head });
       lines.shift();
       if (!lines.length) continue;
@@ -57,7 +67,11 @@ export function parseListingProse(text: string): Block[] {
 
     const bullets = lines.map((l) => BULLET.exec(l));
     if (bullets.every(Boolean)) {
-      blocks.push({ kind: "list", items: bullets.map((m) => m![1].trim()) });
+      blocks.push({
+        kind: "list",
+        items: bullets.map((m) => m![1].trim()),
+        terms: !!heading && TERMS_HEADING.test(heading),
+      });
       continue;
     }
 
@@ -89,12 +103,25 @@ export function ListingProse({ text }: { text: string }) {
         if (b.kind === "list")
           return (
             <ul key={i} className="space-y-2.5">
-              {b.items.map((item, j) => (
-                <li key={j} className="flex gap-3 leading-relaxed">
-                  <span aria-hidden className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-gold-dark" />
-                  <span>{item}</span>
-                </li>
-              ))}
+              {b.items.map((item, j) => {
+                const term = b.terms && statesRentalTerm(item);
+                return (
+                  <li
+                    key={j}
+                    className={
+                      term
+                        ? "flex gap-3 rounded-lg bg-paper/[0.07] px-3.5 py-2 font-medium leading-relaxed text-paper ring-1 ring-paper/15"
+                        : "flex gap-3 leading-relaxed"
+                    }
+                  >
+                    <span
+                      aria-hidden
+                      className={"mt-[0.6em] h-1 w-1 shrink-0 rounded-full " + (term ? "bg-paper" : "bg-gold-dark")}
+                    />
+                    <span>{item}</span>
+                  </li>
+                );
+              })}
             </ul>
           );
 

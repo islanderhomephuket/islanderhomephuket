@@ -208,6 +208,24 @@ export function PropertyCard({
               {priceSub && (
                 <p className="text-xs text-paper/55">or {priceSub}</p>
               )}
+              {/* The shortest let the owner will take, under the price, where
+                  the eye already is. Most of the enquiries we lose time on are
+                  people asking for one month on a house let by the year: they
+                  saw a monthly figure on a card and nothing that said
+                  otherwise. The yearly-only case is the one that costs us, so
+                  it gets the solid pill; the rest sit quiet. */}
+              {property.rental_term_label && (
+                <span
+                  className={cn(
+                    "mt-2.5 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.14em]",
+                    property.rental_term === "year"
+                      ? "border-paper bg-paper text-ink"
+                      : "border-paper/25 text-paper/65",
+                  )}
+                >
+                  {property.rental_term_label}
+                </span>
+              )}
             </div>
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper/25 text-paper transition-colors duration-300 group-hover:border-paper group-hover:bg-paper group-hover:text-ink">
               <ArrowUpRight className="h-4 w-4" />

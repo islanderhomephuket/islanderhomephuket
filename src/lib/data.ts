@@ -12,6 +12,7 @@ import { MANUAL_LISTINGS } from "./manual-listings";
 import { normalizePropertyType } from "./property-type-pages";
 import { deriveAmenities } from "./amenities";
 import { parseAvailability } from "./availability";
+import { parseRentalTerm } from "./rental-term";
 import type { BlogPost, Lead, Property, PropertyFilters } from "./types";
 
 /**
@@ -40,10 +41,12 @@ function withCover(p: Property): Property {
     images?.find((i) => i.is_cover)?.url ??
     images?.[0]?.url ??
     "/properties/villa-1.webp";
-  // Both derived once here, where every query path passes: the amenity flags
-  // and the date the home comes free live in the description, and the
-  // description does not survive `stripToCardFields`.
+  // All derived once here, where every query path passes: the amenity flags,
+  // the date the home comes free and the shortest let the owner will take all
+  // live in the description, and the description does not survive
+  // `stripToCardFields`.
   const free = parseAvailability(p.description);
+  const term = parseRentalTerm(p);
   return {
     ...p,
     images,
@@ -51,6 +54,8 @@ function withCover(p: Property): Property {
     amenities: deriveAmenities(p),
     available_from: free?.date,
     available_label: free?.label,
+    rental_term: term?.id,
+    rental_term_label: term?.label,
   };
 }
 
