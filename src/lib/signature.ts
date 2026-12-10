@@ -18,6 +18,37 @@ interface SignatureCover {
 }
 
 const COVERS: Record<string, SignatureCover> = {
+  // The six houses pinned to the front of Signature (see FEATURED_PINNED).
+  "thalang-villa-13m": {
+    headline: "Brand New\n4-Bed Villa",
+    sub: "Bang Jo, Thalang",
+  },
+  "cherng-talay-courtyard-pool-villa-185m": {
+    headline: "Courtyard\nPool Villa",
+    sub: "6 Bed, Bang Tao",
+  },
+  "bangtao-pool-villa-19m": {
+    // Sold with the tenant in place - the point of this one, and not something
+    // a photo of the house can say. Cover picked by the user: photo 33, the
+    // aerial. Note the folder is -195m, from when it was listed at 19.5M.
+    headline: "Sale with\nTenant",
+    sub: "120K Baht a Month",
+    image: `${MEDIA}/bangtao-pool-villa-195m/33.jpg`,
+  },
+  "koh-kaew-pool-villa-109m": {
+    headline: "Pool Villa\nnear BIS",
+    sub: "Koh Kaew",
+  },
+  "rawai-new-rooftop-pool-villa-3-bed-12-9m": {
+    // Photo 6, the living room onto the pool, picked by the user.
+    headline: "Rooftop\nPool Villa",
+    sub: "Brand New, Rawai",
+    image: `${MEDIA}/rawai-new-rooftop-pool-villa-3-bed-12-9m/6.jpg`,
+  },
+  "thalang-new-modern-3-bed-pool-villa-12-9m": {
+    headline: "Modern\n3-Bed Villa",
+    sub: "Thalang, 280 sqm",
+  },
   "chalong-aceller-condo-sea-view-corner-resale-3-1m": {
     headline: "Sea View Condo",
     image: `${MEDIA}/chalong-aceller-condo-sea-view-corner-resale-3-1m/7.jpg`,

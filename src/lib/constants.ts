@@ -116,19 +116,17 @@ export const HERO_SLIDES: {
 export const HOME_TAB_COUNT = 8;
 
 export const FEATURED_PINNED: string[] = [
-  // Aceller sea-view corner resale (CND-395) - first Signature card at the user's request, 30/11/2026.
-  "chalong-aceller-condo-sea-view-corner-resale-3-1m",
-  "kathu-dcondo-reef-short-term-condo-20k",
-  // Villa SARA, Samsara Estate Kamala (KAM-004) - replaced Annara (BT08) at the user's request, 06/12/2026.
-  "kamala-samsara-estate-villa-sara-6-bed-sea-view-pool-villa-1-5m-month",
-  // The user wants the Phuket Town hotel lease carried on the front page,
-  // so it is pinned rather than left to fall off as newer listings arrive.
-  "phuket-town-hotel-lease-700k",
-  // Anocha's 15.9M four-bedroom in Phuket Town (Notion calls it PHC-007
-  // "Anocha prop"; it has been on the site as CT01 since 1 July). Featured
-  // already, but 13th of 25 by date, so it never reached the eight the
-  // homepage shows — pinned in BT13's place at the user's request.
-  "luxury-pool-villa-phuket-town-ct01",
+  // Six houses between 10.9M and 19M, in the user's own order (10/12/2026).
+  // The ask was for the front of Signature to read as one set — family homes
+  // in the band most buyers actually shop in — rather than a condo, a hotel
+  // and a monthly rental sitting side by side. Their covers and headlines are
+  // in lib/signature.ts.
+  "thalang-villa-13m",
+  "cherng-talay-courtyard-pool-villa-185m",
+  "bangtao-pool-villa-19m",
+  "koh-kaew-pool-villa-109m",
+  "rawai-new-rooftop-pool-villa-3-bed-12-9m",
+  "thalang-new-modern-3-bed-pool-villa-12-9m",
 ];
 
 export interface AreaInfo {
