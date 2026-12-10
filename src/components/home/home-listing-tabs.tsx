@@ -101,13 +101,13 @@ export const TAB_DEFS: Record<TabId, Tab> = {
     empty: "No investment condos on the books right now. Browse all condos instead.",
   },
   "rent-pool": {
-    label: "Pool Villas from 65K",
-    shortLabel: "From 65K",
+    label: "Pool Villas from 60K",
+    shortLabel: "From 60K",
     showAll: true,
     kicker: "For Rent",
-    title: "Pool villas for rent from 65K a month",
+    title: "Pool villas for rent from 60K a month",
     description:
-      "Every villa with its own private pool that is available to rent right now, priciest first - long lets from THB 65,000 a month, plus holiday villas priced by the night.",
+      "Villas with a pool of their own, available now and priced from THB 60,000 a month on a year's lease. Eight here, the other fifty-odd - holiday villas by the night among them - a click away.",
     href: "/rent/pool-villas",
     viewAll: "See all pool villas for rent",
     more: "More pool villas for rent",

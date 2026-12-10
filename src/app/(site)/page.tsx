@@ -85,15 +85,22 @@ export default async function HomePage() {
   const newestRent = availableThisWeek.filter(isForRent).slice(0, HOME_TAB_COUNT);
   const newestBuy = availableThisWeek.filter(isForSale).slice(0, HOME_TAB_COUNT);
 
-  // Every available pool villa for rent, priciest first (user, 06/12/2026: "add
-  // luxury pool villa for rent and pull all the rental villas into it"). Same
-  // rule as /rent/pool-villas, so the tab and its "View all" page agree.
+  /**
+   * Pool villas to rent: the same rule as /rent/pool-villas, so the tab and
+   * its "View all" page agree.
+   *
+   * Eight of them, not all 66 (user, 10/12/2026: the list was too long, let
+   * them click). Cheapest first, which is the other half of that change: the
+   * row is called "from 65K a month" and priciest-first opened it on holiday
+   * villas at 135,000 a night. Whoever wants those scrolls the full page.
+   */
   const poolVillaPage = getAmenityPage("pool-villas", "rent");
   const luxuryRent = poolVillaPage
     ? all
         .filter((p) => isAvailable(p) && isForRent(p) && isOnAmenityPage(p, poolVillaPage))
         // Nightly holiday villas are priced per night: compare per month.
-        .sort((a, b) => monthly(b) - monthly(a))
+        .sort((a, b) => monthly(a) - monthly(b))
+        .slice(0, HOME_TAB_COUNT)
     : [];
 
   /**
