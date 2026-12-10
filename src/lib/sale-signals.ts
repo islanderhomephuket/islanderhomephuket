@@ -113,10 +113,19 @@ function parseTenantedUntil(text: string): string | undefined {
   return date.toISOString().slice(0, 10);
 }
 
-/** The monthly rent the listing states the unit earns. */
-function parseMonthlyIncome(text: string): number | undefined {
+/**
+ * The monthly rent the listing states the unit earns, and whether twelve of
+ * them is a fair year. A villa "sold with a tenant paying 90,000 a month net
+ * for six months" earns that for six months, not twelve, and annualising it
+ * prints a 14.6% return that nobody is getting.
+ */
+function parseMonthlyIncome(
+  text: string,
+): { amount: number; annualisable: boolean } | undefined {
   const m = new RegExp(
-    String.raw`(?:rent(?:s|ed|al)?(?:\s+income)?(?:\s+estimate)?|income|let|yield(?:ing)?|returns?)[^.\n]{0,40}?([0-9][0-9,]*(?:\.[0-9]+)?)\s*(k\b)?\s*(?:thb|baht)?\s*(?:per|a|\/)\s*month`,
+    // "Tenanted until November 2027 at 120,000 THB per month" is an income
+    // sentence as much as "rental income of 25,000 a month" is.
+    String.raw`(?:rent(?:s|ed|al)?(?:\s+income)?(?:\s+estimate)?|tenant(?:ed|s)?|income|let|yield(?:ing)?|returns?)[^.\n]{0,45}?([0-9][0-9,]*(?:\.[0-9]+)?)\s*(k\b)?\s*(?:thb|baht)?\s*(?:per|a|\/)\s*month`,
   ).exec(text);
   if (!m) return undefined;
   // What the unit earns, not what it might earn. "Rental estimate 45,000 to
@@ -141,7 +150,11 @@ function parseMonthlyIncome(text: string): number | undefined {
   if (m[2]) n *= 1000;
   // A monthly rent outside this range is a sale price or a typo, not income.
   if (n < 3000 || n > 2_000_000) return undefined;
-  return Math.round(n);
+  const annualisable =
+    !/for (?:six|three|two|one|a|[1-9]|1[01]) months?|short[- ]term|high season|per night|nightly|daily/.test(
+      sentence,
+    );
+  return { amount: Math.round(n), annualisable };
 }
 
 export function saleSignals(p: Property): SaleSignals | undefined {
@@ -166,12 +179,12 @@ export function saleSignals(p: Property): SaleSignals | undefined {
 
   const income = parseMonthlyIncome(text);
   if (income) {
-    out.monthlyIncome = income;
+    out.monthlyIncome = income.amount;
     // A yield needs a real asking price behind it. The Aceller reservation
     // resale carries its transfer fee in `price`, not the unit price, which
     // is exactly the kind of row that would print a 150% return.
-    if (p.price && p.price >= 1_000_000) {
-      const y = ((income * 12) / p.price) * 100;
+    if (income.annualisable && p.price && p.price >= 1_000_000) {
+      const y = ((income.amount * 12) / p.price) * 100;
       if (y >= 1 && y <= 15) out.grossYield = Math.round(y * 10) / 10;
     }
   }
