@@ -49,12 +49,11 @@ const COVERS: Record<string, SignatureCover> = {
     headline: "Modern\n3-Bed Villa",
     sub: "Thalang, 280 sqm",
   },
-  "rawai-pool-villa-189m": {
-    // Photo 1 is a portrait shot of the terrace with someone hanging washing in
-    // it; 2 is the pool down the length of the house, which crops to 4:3.
-    headline: "Rawai\n4-Bed Villa",
-    sub: "Private Pool, 340 sqm",
-    image: `${MEDIA}/rawai-pool-villa-189m/2.jpg`,
+  "chalong-nai-villas-4-bed-pool-villa-sale-16-99m": {
+    // Its own cover is the pool with the villa behind it - nothing better in
+    // the other 24, which are mostly empty rooms.
+    headline: "4-Bed\nPool Villa",
+    sub: "Nai Villas, Chalong",
   },
   "cherng-talay-marnik-pool-villa-1499m": {
     // Photo 6, the pool between the two wings. Photo 1 is the street elevation.

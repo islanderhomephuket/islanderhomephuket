@@ -128,7 +128,8 @@ export const FEATURED_PINNED: string[] = [
   "rawai-new-rooftop-pool-villa-3-bed-12-9m",
   "thalang-new-modern-3-bed-pool-villa-12-9m",
   // Added 10/12/2026, same ask: the row is now the eight pool villas in the band.
-  "rawai-pool-villa-189m",
+  // Nai Villas replaced RW-71, which went to draft the same afternoon.
+  "chalong-nai-villas-4-bed-pool-villa-sale-16-99m",
   "cherng-talay-marnik-pool-villa-1499m",
 ];
 
