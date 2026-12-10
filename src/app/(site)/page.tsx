@@ -116,26 +116,29 @@ export default async function HomePage() {
    * rank is how good that evidence is, strongest first, so nothing is sold as
    * an investment on our say-so:
    *
-   *   0  a hotel or resort already trading
-   *   1  a tenant in place and the rent they pay
-   *   2  a tenant in place, no figure written down
-   *   3  rental history or income stated in the copy
-   *   4  a rent the owner advertises — demand, not proof of it
+   *   0  a tenant in place and the rent they pay
+   *   1  a tenant in place, no figure written down
+   *   2  rental history or income stated in the copy
+   *   3  a rent the owner advertises — demand, not proof of it
    *
    * No rank, no tab. Yields are not computed here: the card prints one only
    * where `sale-signals` could read both a real rent and a real asking price.
    */
   const INVESTMENT_HISTORY =
-    /rental history|currently earning|income[- ]producing|rental income|hotel licen[cs]e|fully booked|occupanc/i;
+    /rental history|currently earning|income[- ]producing|rental income|fully booked|occupanc/i;
   const investmentRank = (p: (typeof forSale)[number]) => {
-    if (/hotel|resort/i.test(p.property_type)) return 0;
-    if (isTenantedNow(p)) return p.signals?.monthlyIncome ? 1 : 2;
-    if (INVESTMENT_HISTORY.test(`${p.title}\n${p.description ?? ""}`)) return 3;
-    if (p.signals?.monthlyIncome) return 4;
+    if (isTenantedNow(p)) return p.signals?.monthlyIncome ? 0 : 1;
+    if (INVESTMENT_HISTORY.test(`${p.title}\n${p.description ?? ""}`)) return 2;
+    if (p.signals?.monthlyIncome) return 3;
     return -1;
   };
-  const investmentRanked = forSale
-    .filter((p) => !(condoPage && isPropertyTypeMatch(p, condoPage)))
+  // Hotels have a tab of their own (user, 10/12/2026) and condominiums have
+  // theirs, so neither belongs here: one listing must never sit in two tabs.
+  const hotelPage = PROPERTY_TYPE_PAGES.find((t) => t.slug === "hotels");
+  const inTab = (p: (typeof forSale)[number], page: typeof condoPage) =>
+    !!page && isPropertyTypeMatch(p, page);
+  const investment = forSale
+    .filter((p) => !inTab(p, condoPage) && !inTab(p, hotelPage))
     .map((p) => ({ p, rank: investmentRank(p) }))
     .filter((x) => x.rank >= 0)
     .sort(
@@ -143,18 +146,15 @@ export default async function HomePage() {
         a.rank - b.rank ||
         (b.p.signals?.grossYield ?? -1) - (a.p.signals?.grossYield ?? -1) ||
         (b.p.price ?? 0) - (a.p.price ?? 0),
-    );
-  // Four hotels outrank every villa on evidence and would take the whole
-  // first row, leaving a tab called "property investment" with no property
-  // anyone buying at 10-20M could reach. Two lead; the rest are on /buy.
-  const HOTELS_SHOWN = 2;
-  let hotelsTaken = 0;
-  const investment: Property[] = [];
-  for (const { p, rank } of investmentRanked) {
-    if (investment.length >= HOME_TAB_COUNT) break;
-    if (rank === 0 && ++hotelsTaken > HOTELS_SHOWN) continue;
-    investment.push(p);
-  }
+    )
+    .slice(0, HOME_TAB_COUNT)
+    .map((x) => x.p);
+
+  // A hotel sells on its size and its price, so the biggest leads.
+  const hotels = forSale
+    .filter((p) => inTab(p, hotelPage))
+    .sort((a, b) => (b.price ?? 0) - (a.price ?? 0))
+    .slice(0, HOME_TAB_COUNT);
 
   const condoInvestment = (
     condoPage ? forSale.filter((p) => isPropertyTypeMatch(p, condoPage)) : []
@@ -190,12 +190,13 @@ export default async function HomePage() {
         <section className="bg-ink py-24 sm:py-32">
           <Container>
             <HomeListingTabs
-              tabs={["band", "newest-buy", "reduced", "investment", "condo-investment"]}
+              tabs={["band", "newest-buy", "reduced", "investment", "hotels", "condo-investment"]}
               sets={{
                 band: stripToCardFields(band),
                 "newest-buy": stripToCardFields(newestBuy),
                 reduced: stripToCardFields(priceReduced),
                 investment: stripToCardFields(investment),
+                hotels: stripToCardFields(hotels),
                 "condo-investment": stripToCardFields(condoInvestment),
               }}
             />

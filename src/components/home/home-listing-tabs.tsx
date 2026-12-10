@@ -13,6 +13,7 @@ export type TabId =
   | "newest-buy"
   | "reduced"
   | "investment"
+  | "hotels"
   | "condo-investment"
   | "rent-pool"
   | "newest-rent";
@@ -88,6 +89,17 @@ export const TAB_DEFS: Record<TabId, Tab> = {
     more: "More properties for sale",
     empty:
       "No income-producing properties on the books right now. Browse everything for sale instead.",
+  },
+  hotels: {
+    label: "Hotels",
+    kicker: "For Sale",
+    title: "Hotels and resorts for sale in Phuket",
+    description:
+      "Whole hotels and resorts, bought as a going concern: the rooms, the licence and the trading history come with the building. Every one of them is also on the hotels page, with what to ask before you sign.",
+    href: "/buy/hotels",
+    viewAll: "See all hotels for sale",
+    more: "More hotels for sale",
+    empty: "No hotels on the market right now. Browse everything for sale instead.",
   },
   "condo-investment": {
     label: "Condo Investment",
