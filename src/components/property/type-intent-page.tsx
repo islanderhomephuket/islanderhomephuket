@@ -216,7 +216,7 @@ export async function TypeIntentPage({
               listingType={intent === "rent" ? "rent" : "sale"}
               noun={`${type.singular}s`}
               unfiltered={flat ? undefined : grouped}
-              full={flat}
+              full
             />
           </Suspense>
 

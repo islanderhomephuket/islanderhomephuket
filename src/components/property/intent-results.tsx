@@ -6,6 +6,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { AreaInfo } from "@/lib/constants";
 import type { Property } from "@/lib/types";
 import { FILTERABLE_AMENITIES } from "@/lib/amenities";
+import { normalizePropertyType } from "@/lib/property-type-pages";
 import {
   applyListingFilters,
   isFiltering,
@@ -53,6 +54,20 @@ export function IntentResults({
   const params = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [openMobile, setOpenMobile] = useState(false);
+  /**
+   * The search box holds its own text so typing stays instant while the URL
+   * catches up in a transition, and follows the query string whenever that
+   * changes from outside — which is what Clear does. Remounting it on a key
+   * was not enough: the remount happens before the transition has dropped
+   * ?q=, so the box came back with the word still in it.
+   */
+  const queryParam = params.get("q") ?? "";
+  const [queryText, setQueryText] = useState(queryParam);
+  const [lastQueryParam, setLastQueryParam] = useState(queryParam);
+  if (lastQueryParam !== queryParam) {
+    setLastQueryParam(queryParam);
+    setQueryText(queryParam);
+  }
 
   const setParam = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -79,6 +94,25 @@ export function IntentResults({
     [searching, properties, filters, listingType],
   );
 
+  /**
+   * The property types actually on this page, commonest first. On /buy/condos
+   * every listing is a condominium and the select would be a dead control, so
+   * it only appears where the page really does mix types.
+   */
+  const types = useMemo(() => {
+    const seen = new Map<string, { label: string; n: number }>();
+    for (const p of properties) {
+      const value = normalizePropertyType(p.property_type);
+      if (!value) continue;
+      const hit = seen.get(value);
+      if (hit) hit.n += 1;
+      else seen.set(value, { label: p.property_type, n: 1 });
+    }
+    return [...seen]
+      .map(([value, v]) => ({ value, label: v.label, n: v.n }))
+      .sort((a, b) => b.n - a.n);
+  }, [properties]);
+
   const rent = listingType === "rent";
   const hasDaily = rent && properties.some((p) => rentPeriodOf(p) === "day");
   const hasMonthly = rent && properties.some((p) => rentPeriodOf(p) === "month");
@@ -102,9 +136,12 @@ export function IntentResults({
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-paper/40" />
           <input
             type="search"
-            defaultValue={params.get("q") ?? ""}
+            value={queryText}
             placeholder="Search by name, project, reference…"
-            onChange={(e) => setParam({ q: e.target.value })}
+            onChange={(e) => {
+              setQueryText(e.target.value);
+              setParam({ q: e.target.value });
+            }}
             className="h-12 w-full border border-sand bg-ink pl-10 pr-3 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-gold"
           />
         </div>
@@ -120,6 +157,21 @@ export function IntentResults({
           {areas.map((a) => (
             <option key={a.slug} value={a.slug}>
               {a.name}
+            </option>
+          ))}
+        </Select>
+      )}
+
+      {full && types.length > 1 && (
+        <Select
+          value={params.get("propertyType") ?? ""}
+          onChange={(v) => setParam({ propertyType: v })}
+          ariaLabel="Property type"
+        >
+          <option value="">All types</option>
+          {types.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label} ({t.n})
             </option>
           ))}
         </Select>

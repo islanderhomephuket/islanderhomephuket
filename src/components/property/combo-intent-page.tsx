@@ -144,6 +144,7 @@ export function ComboIntentPage({
               areas={[area]}
               listingType={intent === "rent" ? "rent" : "sale"}
               noun={`${type.singular}s`}
+              full
             />
           </Suspense>
 

@@ -134,6 +134,7 @@ export async function FeatureIntentPage({ slug }: { slug: FeaturePage["slug"] })
               areas={byArea.map((a) => a.area)}
               listingType={rent ? "rent" : "sale"}
               noun={noun[1]}
+              full
             />
           </Suspense>
 

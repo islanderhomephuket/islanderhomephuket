@@ -113,6 +113,7 @@ export function AmenityIntentPage({
               areas={byArea.map((g) => g.area)}
               listingType={intent === "rent" ? "rent" : "sale"}
               noun={page.noun}
+              full
             />
           </Suspense>
 
