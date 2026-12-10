@@ -32,15 +32,19 @@ interface Tab {
 const TABS: Tab[] = [
   {
     id: "signature",
-    label: "Signature",
-    kicker: "Featured Listings",
-    title: "Signature properties",
+    label: "Pool Villas 10-20M",
+    shortLabel: "10-20M",
+    // Eight cards, so none of them is hidden below 1920px the way the
+    // six-up rule would hide the last two.
+    showAll: true,
+    kicker: "For Sale",
+    title: "Pool villas 10-20M in Phuket",
     description:
-      "A handpicked selection of our finest villas, residences and homes across the island.",
-    href: "/buy",
-    viewAll: "View all",
-    more: "More signature properties",
-    empty: "Nothing featured right now.",
+      "Hand-picked villas with their own pool between THB 10M and THB 20M - the band where a brand-new villa with a private pool is still within reach.",
+    href: "/buy/pool-villas",
+    viewAll: "See all pool villas",
+    more: "More pool villas for sale",
+    empty: "No pool villas in this range right now. Browse everything for sale instead.",
   },
   {
     id: "newest-rent",

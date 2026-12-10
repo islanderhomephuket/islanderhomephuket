@@ -127,6 +127,9 @@ export const FEATURED_PINNED: string[] = [
   "koh-kaew-pool-villa-109m",
   "rawai-new-rooftop-pool-villa-3-bed-12-9m",
   "thalang-new-modern-3-bed-pool-villa-12-9m",
+  // Added 10/12/2026, same ask: the row is now the eight pool villas in the band.
+  "rawai-pool-villa-189m",
+  "cherng-talay-marnik-pool-villa-1499m",
 ];
 
 export interface AreaInfo {
