@@ -32,19 +32,35 @@ interface Tab {
 const TABS: Tab[] = [
   {
     id: "signature",
-    label: "Pool Villas 10-20M",
-    shortLabel: "10-20M",
+    label: "Pool Villas for Sale 10-20M",
+    shortLabel: "Sale 10-20M",
     // Eight cards, so none of them is hidden below 1920px the way the
     // six-up rule would hide the last two.
     showAll: true,
     kicker: "For Sale",
-    title: "Pool villas 10-20M in Phuket",
+    title: "Pool villas for sale in Phuket, THB 10-20M",
     description:
       "Hand-picked villas with their own pool between THB 10M and THB 20M - the band where a brand-new villa with a private pool is still within reach.",
     href: "/buy/pool-villas",
     viewAll: "See all pool villas",
     more: "More pool villas for sale",
     empty: "No pool villas in this range right now. Browse everything for sale instead.",
+  },
+  {
+    // Second pill, renamed 10/12/2026: "Luxury" said nothing a price does not
+    // say better, and the number is what a renter is actually sorting on.
+    id: "luxury-rent",
+    label: "Pool Villas for Rent from 65K",
+    shortLabel: "Rent from 65K",
+    showAll: true,
+    kicker: "For Rent",
+    title: "Pool villas for rent from 65K a month",
+    description:
+      "Every villa with its own private pool that is available to rent right now, priciest first - long lets from THB 65,000 a month, plus holiday villas priced by the night.",
+    href: "/rent/pool-villas",
+    viewAll: "See all pool villas for rent",
+    more: "More pool villas for rent",
+    empty: "No pool villas available to rent right now. Browse everything for rent instead.",
   },
   {
     id: "newest-rent",
@@ -72,24 +88,10 @@ const TABS: Tab[] = [
     empty:
       "Nothing new for sale in the last seven days. Browse everything for sale instead.",
   },
-  {
-    id: "luxury-rent",
-    label: "Luxury Pool Villas for Rent",
-    shortLabel: "Pool Villas",
-    showAll: true,
-    kicker: "For Rent",
-    title: "Luxury pool villas for rent",
-    description:
-      "Every villa with its own private pool that is available to rent right now, most exclusive first.",
-    href: "/rent/pool-villas",
-    viewAll: "See all pool villas for rent",
-    more: "More pool villas for rent",
-    empty: "No pool villas available to rent right now. Browse everything for rent instead.",
-  },
 ];
 
 /**
- * The homepage's listings block, as two tabs.
+ * The homepage's listings block, as four tabs.
  *
  * Signature is a hand-picked set that changes rarely; the second tab answers
  * the question most visitors actually arrive with — what came in this week that
@@ -144,7 +146,7 @@ export function HomeListingTabs({
         // Full width up to a limit, with the pills sharing it equally: this is
         // the switch the homepage is built around, and at pill size it read as
         // a footnote under the heading.
-        className="mt-10 grid w-full max-w-5xl grid-cols-2 gap-1.5 rounded-3xl border border-paper/15 bg-charcoal p-1.5 sm:flex sm:rounded-full"
+        className="mt-10 grid w-full max-w-6xl grid-cols-2 gap-1.5 rounded-3xl border border-paper/15 bg-charcoal p-1.5 sm:flex sm:rounded-full"
       >
         {TABS.map((t) => {
           const isActive = t.id === active;
