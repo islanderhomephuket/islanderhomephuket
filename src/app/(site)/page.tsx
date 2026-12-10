@@ -18,10 +18,9 @@ import { AREAS, HERO_SLIDES, HOME_TAB_COUNT } from "@/lib/constants";
 import { formatRent, formatTHB } from "@/lib/utils";
 import type { Property } from "@/lib/types";
 import { HomeListingTabs } from "@/components/home/home-listing-tabs";
-import { isForRent, isForSale } from "@/lib/newest-filters";
+import { isForSale } from "@/lib/newest-filters";
 import { isTenantedNow } from "@/lib/sale-signals";
 import { isPropertyTypeMatch, PROPERTY_TYPE_PAGES } from "@/lib/property-type-pages";
-import { getAmenityPage, isOnAmenityPage } from "@/lib/amenity-pages";
 import {
   getSignatureProperties,
   getBlogPosts,
@@ -66,9 +65,6 @@ function toSlides(properties: Property[]): HeroSlide[] {
     });
 }
 
-const monthly = (p: Property) =>
-  (p.price ?? 0) * (p.rent_period === "day" ? 30 : p.rent_period === "year" ? 1 / 12 : 1);
-
 export default async function HomePage() {
   const [featured, posts, all, newestWeek] = await Promise.all([
     getSignatureProperties(),
@@ -82,26 +78,7 @@ export default async function HomePage() {
   // keep it visible under its stamp. A "both" listing is new on each side,
   // which is correct: it genuinely is new to a buyer and to a renter.
   const availableThisWeek = newestWeek.filter(isAvailable);
-  const newestRent = availableThisWeek.filter(isForRent).slice(0, HOME_TAB_COUNT);
   const newestBuy = availableThisWeek.filter(isForSale).slice(0, HOME_TAB_COUNT);
-
-  /**
-   * Pool villas to rent: the same rule as /rent/pool-villas, so the tab and
-   * its "View all" page agree.
-   *
-   * Eight of them, not all 66 (user, 10/12/2026: the list was too long, let
-   * them click). Cheapest first, which is the other half of that change: the
-   * row is called "from 65K a month" and priciest-first opened it on holiday
-   * villas at 135,000 a night. Whoever wants those scrolls the full page.
-   */
-  const poolVillaPage = getAmenityPage("pool-villas", "rent");
-  const luxuryRent = poolVillaPage
-    ? all
-        .filter((p) => isAvailable(p) && isForRent(p) && isOnAmenityPage(p, poolVillaPage))
-        // Nightly holiday villas are priced per night: compare per month.
-        .sort((a, b) => monthly(a) - monthly(b))
-        .slice(0, HOME_TAB_COUNT)
-    : [];
 
   /**
    * The five sale categories (user brief, 10/12/2026). All of them are sale
@@ -187,20 +164,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* …and the rentals, which are a different search entirely */}
-      {(luxuryRent.length > 0 || newestRent.length > 0) && (
-        <section className="bg-charcoal py-24 sm:py-32">
-          <Container>
-            <HomeListingTabs
-              tabs={["rent-pool", "newest-rent"]}
-              sets={{
-                "rent-pool": stripToCardFields(luxuryRent),
-                "newest-rent": stripToCardFields(newestRent),
-              }}
-            />
-          </Container>
-        </section>
-      )}
+      {/* The rentals row (pool villas from 60K / new rentals) was removed at the
+          user's request on 10/12/2026. Rentals are reached from /rent. */}
 
       {/* The homepage has shown its best; this is for everyone it didn't suit. */}
       <CantFindBand source="shortlist-home" variant="shortlist" tone="ink" />
