@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { BedDouble, Bath, Maximize, ArrowUpRight } from "lucide-react";
+import { BedDouble, Bath, Maximize, LandPlot, ArrowUpRight } from "lucide-react";
 import { isHotel, propertyPhrase } from "@/lib/seo";
 import { signatureCover } from "@/lib/signature";
 import type { Property } from "@/lib/types";
@@ -8,6 +8,7 @@ import { AREAS } from "@/lib/constants";
 import { cn, formatDateShort, formatRent, formatTHB } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { SaveButton } from "@/components/property/save-button";
+import { isTenantedNow } from "@/lib/sale-signals";
 
 const NEW_LISTING_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -58,6 +59,41 @@ export function PropertyCard({
   // `updated_at` moves whenever the listing itself changes — price, copy,
   // photos, availability. Falls back to the day it was first published.
   const updatedLabel = formatDateShort(property.updated_at || property.created_at);
+  /**
+   * The badges the listing's own copy supports, most useful first, and never
+   * more than two: a photo behind five pills is a photo nobody looks at.
+   * Everything here is parsed in `lib/sale-signals` from text we wrote, so a
+   * card claims a tenant or a cut price only where the listing says so.
+   */
+  const sig2 = property.signals;
+  const tenantedNow = isTenantedNow(property, now);
+  // A villa's "also for rent at 300,000 a month" is an asking rent on an
+  // empty house, not income: the rent line belongs to the investment condos
+  // the figure was written for.
+  const isCondo = /condo|apartment/i.test(property.property_type);
+  const reducedFrom =
+    sig2?.priceReducedFrom && property.price && sig2.priceReducedFrom > property.price
+      ? sig2.priceReducedFrom
+      : null;
+  const signalBadges = [
+    reducedFrom ? "Price Reduced" : null,
+    tenantedNow ? "Tenanted" : null,
+    sig2?.brandNew ? "Brand New" : null,
+    sig2?.seaView ? "Sea View" : null,
+    isNew ? "New Listing" : null,
+  ]
+    .filter((b): b is string => b != null)
+    // A Signature cover already carries a headline across the photo: it gets
+    // one badge, and never one that repeats what the headline just said
+    // ("BRAND NEW" over a card headlined BRAND NEW 4-BED VILLA).
+    .filter(
+      (b) =>
+        !sig ||
+        !`${sig.headline} ${sig.action}`
+          .toLowerCase()
+          .includes(b.toLowerCase().replace(" listing", "")),
+    )
+    .slice(0, sig ? 1 : 2);
   const statusLabel =
     property.status === "reserved"
       ? "Reserved"
@@ -113,18 +149,18 @@ export function PropertyCard({
           )}
 
           <div className="absolute left-3.5 right-36 top-3.5 flex flex-wrap gap-2">
-            {isNew && !statusLabel && (
-              <Badge tone="gold" className="gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                New
-              </Badge>
-            )}
             {/* The Signature headline already says sale or rent, and the
                 section heading already says featured. */}
             {!sig && <Badge tone="dark">{badgeLabel}</Badge>}
-            {!sig && property.is_featured && (
-              <Badge tone="gold">Featured</Badge>
-            )}
+            {!statusLabel &&
+              signalBadges.map((b) => (
+                <Badge key={b} tone={b === "New Listing" ? "gold" : "light"} className="gap-1.5">
+                  {b === "New Listing" && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  )}
+                  {b}
+                </Badge>
+              ))}
           </div>
           {property.reference && (
             <span className="absolute right-14 top-3.5 rounded-full border border-paper/20 bg-black/55 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-paper backdrop-blur-md">
@@ -161,7 +197,11 @@ export function PropertyCard({
 
         <div className="flex flex-1 flex-col px-6 pb-6 pt-3">
           <div className="text-[0.66rem] uppercase tracking-[0.22em] text-paper/45">
-            {area?.name ?? "Phuket"} · {property.property_type}
+            {/* The area is the first thing a buyer filters on in their head,
+                so it reads at full strength and the type stays beside it. */}
+            <span className="font-semibold text-paper/80">{area?.name ?? "Phuket"}</span>
+            {" · "}
+            {property.property_type}
           </div>
           <h3 className="mt-2.5 font-display text-lg font-medium leading-snug text-paper">
             {property.title}
@@ -180,10 +220,19 @@ export function PropertyCard({
                 {property.bathrooms} Bath
               </span>
             )}
-            {(property.living_area || property.land_area) && (
+            {/* Built-up and land are different questions and were sharing one
+                figure: a card showing "412 m²" for a 280 m² house on a 412 m²
+                plot told a buyer the wrong thing either way round. */}
+            {property.living_area != null && property.living_area > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <Maximize className="h-4 w-4 text-paper/40" />
-                {property.living_area ?? property.land_area} m²
+                {property.living_area} m² built
+              </span>
+            )}
+            {property.land_area != null && property.land_area > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <LandPlot className="h-4 w-4 text-paper/40" />
+                {property.land_area} m² land
               </span>
             )}
           </div>
@@ -202,11 +251,37 @@ export function PropertyCard({
               <p className="text-[0.62rem] uppercase tracking-[0.2em] text-paper/40">
                 {priceLabel}
               </p>
-              <p className="mt-1 font-display text-xl font-medium text-paper">
+              <p className="mt-1 font-display text-[1.4rem] font-semibold leading-tight text-paper">
                 {priceMain}
               </p>
+              {/* Both figures, side by side. A "price reduced" badge with no
+                  old number on the card is an advert, not information. */}
+              {reducedFrom && (
+                <p className="mt-0.5 text-xs text-paper/45 line-through">
+                  {formatTHB(reducedFrom)}
+                </p>
+              )}
               {priceSub && (
                 <p className="text-xs text-paper/55">or {priceSub}</p>
+              )}
+              {/* Investment condos: what the unit earns and what that is as a
+                  gross yield. Both come off the listing's own copy, and the
+                  yield only exists where a stated rent met a real asking
+                  price — see `lib/sale-signals`. */}
+              {/* Only where a tenant is actually in place. "Also for rent at
+                  300,000 a month" is an asking rent on an empty house, and
+                  printing it as income would be the invented return the brief
+                  rules out. */}
+              {sig2?.monthlyIncome && (tenantedNow || isCondo) && (
+                <p className="mt-1.5 text-xs text-paper/60">
+                  {tenantedNow ? "Rental income" : "Rents at"}{" "}
+                  {formatTHB(sig2.monthlyIncome)}/mo
+                  {sig2.grossYield != null && (
+                    <span className="ml-1.5 font-semibold text-paper/85">
+                      · {sig2.grossYield}% gross
+                    </span>
+                  )}
+                </p>
               )}
               {/* The shortest let the owner will take, under the price, where
                   the eye already is. Most of the enquiries we lose time on are

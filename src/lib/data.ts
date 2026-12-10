@@ -13,6 +13,7 @@ import { normalizePropertyType } from "./property-type-pages";
 import { deriveAmenities } from "./amenities";
 import { parseAvailability } from "./availability";
 import { parseRentalTerm } from "./rental-term";
+import { saleSignals } from "./sale-signals";
 import type { BlogPost, Lead, Property, PropertyFilters } from "./types";
 
 /**
@@ -56,6 +57,7 @@ function withCover(p: Property): Property {
     available_label: free?.label,
     rental_term: term?.id,
     rental_term_label: term?.label,
+    signals: saleSignals(p),
   };
 }
 

@@ -8,16 +8,24 @@ import { ButtonLink } from "@/components/ui/button";
 import type { Property } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type TabId = "signature" | "newest-rent" | "newest-buy" | "luxury-rent";
+export type TabId =
+  | "band"
+  | "newest-buy"
+  | "reduced"
+  | "tenanted"
+  | "condo-investment"
+  | "rent-pool"
+  | "newest-rent";
 
 interface Tab {
-  id: TabId;
-  /** The pill. Short enough that both fit on one line at 375px. */
+  /** The pill. Short enough that the whole row fits on one line at xl. */
   label: string;
-  /** Pill text below xl (at 1024px the full label overflowed by 14px), where the full label would not fit beside the other three. */
+  /** Pill text below xl, where the full labels would not fit side by side. */
   shortLabel?: string;
   /** Show every card, not the six the other tabs stop at below 1920px. */
   showAll?: boolean;
+  /** The hand-picked covers with the headline burned over the photo. */
+  signature?: boolean;
   kicker: string;
   title: string;
   description: string;
@@ -29,29 +37,72 @@ interface Tab {
   empty: string;
 }
 
-const TABS: Tab[] = [
-  {
-    id: "signature",
-    label: "Pool Villas for Sale 10-20M",
-    shortLabel: "Sale 10-20M",
-    // Eight cards, so none of them is hidden below 1920px the way the
-    // six-up rule would hide the last two.
+export const TAB_DEFS: Record<TabId, Tab> = {
+  band: {
+    label: "฿10–20M",
     showAll: true,
+    signature: true,
     kicker: "For Sale",
-    title: "Pool villas for sale in Phuket, THB 10-20M",
+    title: "Pool villas 10–20M in Phuket",
     description:
-      "Hand-picked villas with their own pool between THB 10M and THB 20M - the band where a brand-new villa with a private pool is still within reach.",
+      "Discover carefully selected private pool villas across Phuket, from modern family homes to investment-ready properties.",
     href: "/buy/pool-villas",
     viewAll: "See all pool villas",
     more: "More pool villas for sale",
     empty: "No pool villas in this range right now. Browse everything for sale instead.",
   },
-  {
-    // Second pill, renamed 10/12/2026: "Luxury" said nothing a price does not
-    // say better, and the number is what a renter is actually sorting on.
-    id: "luxury-rent",
-    label: "Pool Villas for Rent from 65K",
-    shortLabel: "Rent from 65K",
+  "newest-buy": {
+    label: "New Listings",
+    shortLabel: "New",
+    kicker: "This Week",
+    title: "New for sale this week",
+    description:
+      "Villas, condos and houses listed for sale in the last seven days, newest first — before they have been around long enough for everyone to have seen them.",
+    href: "/newest?for=sale",
+    viewAll: "See all new listings",
+    more: "More new listings",
+    empty:
+      "Nothing new for sale in the last seven days. Browse everything for sale instead.",
+  },
+  reduced: {
+    label: "Price Reduced",
+    shortLabel: "Reduced",
+    kicker: "For Sale",
+    title: "Price reduced in Phuket",
+    description:
+      "Homes whose owners have cut the asking price. Both figures come from the owner's own instruction — the old price is shown beside the new one, and nothing appears here without it.",
+    href: "/buy",
+    viewAll: "See everything for sale",
+    more: "More properties for sale",
+    empty: "No reduced prices on the books right now. Browse everything for sale instead.",
+  },
+  tenanted: {
+    label: "Tenanted Investments",
+    shortLabel: "Tenanted",
+    kicker: "For Sale",
+    title: "Tenanted investments in Phuket",
+    description:
+      "Properties sold with the tenant already in place, so the rent starts on the day the transfer does. Only listings whose tenancy the owner has confirmed appear here.",
+    href: "/buy",
+    viewAll: "See everything for sale",
+    more: "More properties for sale",
+    empty: "Nothing tenanted on the market right now. Browse everything for sale instead.",
+  },
+  "condo-investment": {
+    label: "Condo Investment",
+    shortLabel: "Condos",
+    kicker: "For Sale",
+    title: "Condo investments in Phuket",
+    description:
+      "Condominiums bought to let: a tenant already in place, or a rent the owner has stated. Where both that rent and the asking price are known, the gross yield is shown beside them.",
+    href: "/buy/condos",
+    viewAll: "See all condos for sale",
+    more: "More condos for sale",
+    empty: "No investment condos on the books right now. Browse all condos instead.",
+  },
+  "rent-pool": {
+    label: "Pool Villas from 65K",
+    shortLabel: "From 65K",
     showAll: true,
     kicker: "For Rent",
     title: "Pool villas for rent from 65K a month",
@@ -62,9 +113,9 @@ const TABS: Tab[] = [
     more: "More pool villas for rent",
     empty: "No pool villas available to rent right now. Browse everything for rent instead.",
   },
-  {
-    id: "newest-rent",
-    label: "Newest Rent",
+  "newest-rent": {
+    label: "New Rentals",
+    shortLabel: "New",
     kicker: "This Week",
     title: "New rentals this week",
     description:
@@ -75,57 +126,33 @@ const TABS: Tab[] = [
     empty:
       "No new rentals in the last seven days. Browse everything for rent instead.",
   },
-  {
-    id: "newest-buy",
-    label: "Newest Buy",
-    kicker: "This Week",
-    title: "New for sale this week",
-    description:
-      "Villas, condos and houses listed for sale in the last seven days, newest first — before they have been around long enough for everyone to have seen them.",
-    href: "/newest?for=sale",
-    viewAll: "See all new sales",
-    more: "More new sales",
-    empty:
-      "Nothing new for sale in the last seven days. Browse everything for sale instead.",
-  },
-];
+};
 
 /**
- * The homepage's listings block, as four tabs.
+ * A block of listings with a row of pills over it.
  *
- * Signature is a hand-picked set that changes rarely; the second tab answers
- * the question most visitors actually arrive with — what came in this week that
- * I can rent. Both lists are prepared on the server, so switching tabs costs
- * nothing, but only the open one is rendered: putting both grids in the HTML
- * would add six more cover photos to the homepage's weight for six links that
- * the area hubs and /newest already carry.
+ * The homepage runs two of these: the five sale categories, then the rentals.
+ * They were one block of four until 10/12/2026, when the sale side grew to
+ * five and keeping a rental among them stopped making sense — whoever is
+ * reading "price reduced" and "tenanted" is not the person asking what came
+ * in to rent this week.
+ *
+ * Every list is prepared on the server, so switching tabs costs nothing, but
+ * only the open one is rendered: putting all five grids in the HTML would add
+ * dozens of cover photos to the homepage's weight for links the hubs already
+ * carry.
  */
 export function HomeListingTabs({
-  signature,
-  newestRent,
-  newestBuy,
-  luxuryRent,
+  tabs,
+  sets,
 }: {
-  signature: Property[];
-  newestRent: Property[];
-  newestBuy: Property[];
-  luxuryRent: Property[];
+  tabs: TabId[];
+  sets: Partial<Record<TabId, Property[]>>;
 }) {
-  const [active, setActive] = useState<TabId>("signature");
-  const tab = TABS.find((t) => t.id === active) ?? TABS[0];
-  const sets: Record<TabId, Property[]> = {
-    signature,
-    "newest-rent": newestRent,
-    "newest-buy": newestBuy,
-    "luxury-rent": luxuryRent,
-  };
-  const properties = sets[active];
-  const counts: Record<TabId, number> = {
-    signature: signature.length,
-    "newest-rent": newestRent.length,
-    "newest-buy": newestBuy.length,
-    "luxury-rent": luxuryRent.length,
-  };
+  const [active, setActive] = useState<TabId>(tabs[0]);
+  const tab = TAB_DEFS[active] ?? TAB_DEFS[tabs[0]];
+  const properties = sets[active] ?? [];
+  const count = (id: TabId) => (sets[id] ?? []).length;
 
   return (
     <>
@@ -145,21 +172,24 @@ export function HomeListingTabs({
         aria-label="Which listings to show"
         // Full width up to a limit, with the pills sharing it equally: this is
         // the switch the homepage is built around, and at pill size it read as
-        // a footnote under the heading.
-        className="mt-10 grid w-full max-w-6xl grid-cols-2 gap-1.5 rounded-3xl border border-paper/15 bg-charcoal p-1.5 sm:flex sm:rounded-full"
+        // a footnote under the heading. An odd pill count would leave a hole
+        // in the two-column phone layout, so the last one spans both.
+        className="mt-10 grid w-full max-w-6xl grid-cols-2 gap-1.5 rounded-3xl border border-paper/15 bg-charcoal p-1.5 [&>*:last-child:nth-child(odd)]:col-span-2 sm:flex sm:rounded-full sm:[&>*:last-child:nth-child(odd)]:col-span-1"
       >
-        {TABS.map((t) => {
-          const isActive = t.id === active;
+        {tabs.map((id) => {
+          const t = TAB_DEFS[id];
+          const isActive = id === active;
           return (
             <button
-              key={t.id}
+              key={id}
               type="button"
-              onClick={() => setActive(t.id)}
+              onClick={() => setActive(id)}
               aria-pressed={isActive}
               className={cn(
-                // Four pills: a 2x2 grid below sm, one line above. At 375px the
-                // labels are longest, so the mobile padding and tracking stay tight.
-                "whitespace-nowrap rounded-full sm:flex-auto px-2 py-3 text-[0.62rem] font-semibold uppercase tracking-[0.04em] transition-colors sm:px-6 sm:py-4 sm:text-sm sm:tracking-[0.16em]",
+                // Up to five pills: a grid below sm, one line above. At 375px
+                // the labels are longest, so the mobile padding and tracking
+                // stay tight.
+                "whitespace-nowrap rounded-full sm:flex-auto px-2 py-3 text-[0.62rem] font-semibold uppercase tracking-[0.04em] transition-colors sm:px-4 sm:py-4 sm:text-sm sm:tracking-[0.12em]",
                 isActive ? "bg-paper text-ink" : "text-paper/55 hover:text-paper",
               )}
             >
@@ -177,11 +207,13 @@ export function HomeListingTabs({
                   isActive ? "text-ink/55" : "text-paper/35",
                 )}
               >
-                {/* Six of the eight are hidden below 1920 px, so the pill has
-                    to say six there — a count that does not match the cards
-                    under it is worse than no count. */}
-                <span className="3xl:hidden">{t.showAll ? counts[t.id] : Math.min(counts[t.id], 6)}</span>
-                <span className="hidden 3xl:inline">{counts[t.id]}</span>
+                {/* Cards past the sixth are hidden below 1920px, so the pill
+                    has to say six there — a count that does not match the
+                    cards under it is worse than no count. */}
+                <span className="3xl:hidden">
+                  {t.showAll ? count(id) : Math.min(count(id), 6)}
+                </span>
+                <span className="hidden 3xl:inline">{count(id)}</span>
               </span>
             </button>
           );
@@ -193,7 +225,7 @@ export function HomeListingTabs({
           properties={properties}
           emptyMessage={tab.empty}
           sixUpBelowWide={!tab.showAll}
-          signature={active === "signature"}
+          signature={!!tab.signature}
         />
       </div>
 

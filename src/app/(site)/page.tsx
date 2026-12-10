@@ -19,6 +19,8 @@ import { formatRent, formatTHB } from "@/lib/utils";
 import type { Property } from "@/lib/types";
 import { HomeListingTabs } from "@/components/home/home-listing-tabs";
 import { isForRent, isForSale } from "@/lib/newest-filters";
+import { isTenantedNow } from "@/lib/sale-signals";
+import { isPropertyTypeMatch, PROPERTY_TYPE_PAGES } from "@/lib/property-type-pages";
 import { getAmenityPage, isOnAmenityPage } from "@/lib/amenity-pages";
 import {
   getSignatureProperties,
@@ -94,6 +96,52 @@ export default async function HomePage() {
         .sort((a, b) => monthly(b) - monthly(a))
     : [];
 
+  /**
+   * The five sale categories (user brief, 10/12/2026). All of them are sale
+   * only — a rental has no business under "price reduced" — and all of them
+   * read the signals parsed off the listing's own copy in `lib/sale-signals`.
+   * Nothing is inferred: a listing with no old price written down does not
+   * appear under Price Reduced, and a condo with no stated rent carries no
+   * yield.
+   */
+  const forSale = all.filter((p) => isAvailable(p) && isForSale(p));
+
+  // The hand-picked eight, kept as they are (user, 10/12/2026). They are the
+  // band tab; the rest of the 10-20M stock is a click away on /buy/pool-villas.
+  const band = featured;
+
+  const priceReduced = forSale
+    .filter((p) => p.signals?.priceReducedFrom)
+    // Biggest cut first — that is the only reason anyone opens this tab.
+    .sort(
+      (a, b) =>
+        (b.signals!.priceReducedFrom! - (b.price ?? 0)) -
+        (a.signals!.priceReducedFrom! - (a.price ?? 0)),
+    )
+    .slice(0, HOME_TAB_COUNT);
+
+  const tenanted = forSale
+    .filter((p) => isTenantedNow(p))
+    .sort((a, b) => (b.price ?? 0) - (a.price ?? 0))
+    .slice(0, HOME_TAB_COUNT);
+
+  // Condominiums only: the brief is explicit that no pool villa belongs here.
+  const condoPage = PROPERTY_TYPE_PAGES.find((t) => t.slug === "condos");
+  const condoInvestment = (
+    condoPage ? forSale.filter((p) => isPropertyTypeMatch(p, condoPage)) : []
+  )
+    // A tenant in place, or a rent the listing states. Both are written in the
+    // copy by us; neither is guessed.
+    .filter((p) => isTenantedNow(p) || p.signals?.monthlyIncome)
+    // The ones we can show a yield for first, best yield at the top; the rest
+    // after, cheapest first.
+    .sort(
+      (a, b) =>
+        (b.signals?.grossYield ?? -1) - (a.signals?.grossYield ?? -1) ||
+        (a.price ?? 0) - (b.price ?? 0),
+    )
+    .slice(0, HOME_TAB_COUNT);
+
   const areaCounts = AREAS.map((a) => ({
     area: a,
     count: all.filter((p) => p.area_slug === a.slug && isAvailable(p)).length,
@@ -108,23 +156,41 @@ export default async function HomePage() {
       {/* Rent or buy, short or long — the first question, answered in one click */}
       <CategoryCards properties={all} />
 
-      {/* Featured properties, and what came in this week */}
-      {featured.length > 0 && (
+      {/* Five ways into the sale stock */}
+      {band.length > 0 && (
         <section className="bg-ink py-24 sm:py-32">
           <Container>
             <HomeListingTabs
-              signature={stripToCardFields(featured)}
-              newestRent={stripToCardFields(newestRent)}
-              newestBuy={stripToCardFields(newestBuy)}
-              luxuryRent={stripToCardFields(luxuryRent)}
+              tabs={["band", "newest-buy", "reduced", "tenanted", "condo-investment"]}
+              sets={{
+                band: stripToCardFields(band),
+                "newest-buy": stripToCardFields(newestBuy),
+                reduced: stripToCardFields(priceReduced),
+                tenanted: stripToCardFields(tenanted),
+                "condo-investment": stripToCardFields(condoInvestment),
+              }}
             />
           </Container>
         </section>
       )}
 
-      {/* The homepage has shown its best eight; this is for everyone the
-          eight didn't suit. */}
-      <CantFindBand source="cant-find-home" />
+      {/* …and the rentals, which are a different search entirely */}
+      {(luxuryRent.length > 0 || newestRent.length > 0) && (
+        <section className="bg-charcoal py-24 sm:py-32">
+          <Container>
+            <HomeListingTabs
+              tabs={["rent-pool", "newest-rent"]}
+              sets={{
+                "rent-pool": stripToCardFields(luxuryRent),
+                "newest-rent": stripToCardFields(newestRent),
+              }}
+            />
+          </Container>
+        </section>
+      )}
+
+      {/* The homepage has shown its best; this is for everyone it didn't suit. */}
+      <CantFindBand source="shortlist-home" variant="shortlist" tone="ink" />
 
       <Reels />
 

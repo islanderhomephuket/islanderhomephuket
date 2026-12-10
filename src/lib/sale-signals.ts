@@ -1,0 +1,188 @@
+/**
+ * What a sale listing says about itself, read off its own description.
+ *
+ * The homepage's sale tabs need four things the database has no column for:
+ * whether the price has come down, whether a tenant is already in the unit,
+ * what that tenant pays, and whether the place is new. All four are in the
+ * copy we wrote from the owner's post, so they are parsed here once and
+ * attached in `withCover()`, exactly the way `available_from` and
+ * `rental_term` already are.
+ *
+ * Nothing here guesses. A reduced price needs the old figure written down; a
+ * yield needs both a rent figure and a sane asking price. If the listing does
+ * not say it, the signal is absent and the card shows nothing — an invented
+ * yield on an investment card is worse than no tab at all.
+ */
+
+import type { Property } from "./types";
+
+export interface SaleSignals {
+  /** The previous asking price, when the listing states it. */
+  priceReducedFrom?: number;
+  /** A tenant is in place. */
+  tenanted?: boolean;
+  /** When the tenancy ends, if stated. ISO date; a past one clears `tenanted`. */
+  tenantedUntil?: string;
+  /** New build, not a resale. */
+  brandNew?: boolean;
+  seaView?: boolean;
+  /** Monthly rent the listing states the unit earns, in THB. */
+  monthlyIncome?: number;
+  /** monthlyIncome × 12 ÷ asking price, as a percentage. Only when both are sound. */
+  grossYield?: number;
+}
+
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
+
+/** "20,900,000", "12.9 million", "13.5m", "500,000" → a number of baht. */
+function toBaht(digits: string, unit?: string): number | null {
+  const n = parseFloat(digits.replace(/,/g, ""));
+  if (!Number.isFinite(n)) return null;
+  if (unit && /^(m|million|mb)$/.test(unit)) return Math.round(n * 1e6);
+  // A bare "reduced from 7.99" in a line about millions.
+  if (!unit && n > 0 && n < 1000) return Math.round(n * 1e6);
+  return Math.round(n);
+}
+
+const NUM = String.raw`([0-9][0-9,]*(?:\.[0-9]+)?)\s*(m\b|mb\b|million)?`;
+
+/** The old asking price, when the copy states or implies one. */
+function parsePriceReduced(text: string, price: number | null): number | undefined {
+  if (!price || price <= 0) return undefined;
+
+  // "reduced from 20,900,000", "down from 6.99 million", "was 2,290,000",
+  // "original contract price: 3,400,000"
+  const from = new RegExp(
+    String.raw`(?:reduced from|down from|originally|original (?:contract )?price(?:\s*:|\s+of|\s+was)?|was(?: priced at)?|previously)\s*(?:thb\s*)?${NUM}`,
+  ).exec(text);
+  if (from) {
+    const old = toBaht(from[1], from[2]);
+    if (old && old > price && old < price * 5) return old;
+  }
+
+  // "reduced from 7.99 to 7.29 million" — the unit sits on the second number.
+  const fromTo = new RegExp(
+    String.raw`reduced from\s*${NUM}\s*(?:thb\s*)?to\s*${NUM}`,
+  ).exec(text);
+  if (fromTo) {
+    const unit = fromTo[2] ?? fromTo[4];
+    const old = toBaht(fromTo[1], unit);
+    if (old && old > price && old < price * 5) return old;
+  }
+
+  // "price reduced by 500,000 thb" — the old price is arithmetic, not a guess.
+  const by = new RegExp(String.raw`reduced by\s*(?:thb\s*)?${NUM}`).exec(text);
+  if (by) {
+    const cut = toBaht(by[1], by[2]);
+    if (cut && cut > 0 && cut < price) return price + cut;
+  }
+
+  return undefined;
+}
+
+/** When the tenancy ends, if the copy says. */
+function parseTenantedUntil(text: string): string | undefined {
+  const m = new RegExp(
+    String.raw`(?:tenanted|rented|let|tenant(?:cy)?|lease)[^.\n]{0,40}?(?:until|to|through|till)\s+(?:the end of\s+)?(?:(\d{1,2})\s+)?(${MONTHS.join("|")})\s*(\d{4})?`,
+  ).exec(text);
+  if (!m) return undefined;
+  const day = m[1] ? Number(m[1]) : null;
+  const month = MONTHS.indexOf(m[2]);
+  const now = new Date();
+  // No year written means the next time that month comes round, which for a
+  // tenancy is almost always this year or the one just gone.
+  const year = m[3] ? Number(m[3]) : now.getUTCFullYear();
+  // Without a day, the tenancy runs to the end of that month.
+  const date = day
+    ? new Date(Date.UTC(year, month, day))
+    : new Date(Date.UTC(year, month + 1, 0));
+  if (Number.isNaN(date.getTime())) return undefined;
+  return date.toISOString().slice(0, 10);
+}
+
+/** The monthly rent the listing states the unit earns. */
+function parseMonthlyIncome(text: string): number | undefined {
+  const m = new RegExp(
+    String.raw`(?:rent(?:s|ed|al)?(?:\s+income)?(?:\s+estimate)?|income|let|yield(?:ing)?|returns?)[^.\n]{0,40}?([0-9][0-9,]*(?:\.[0-9]+)?)\s*(k\b)?\s*(?:thb|baht)?\s*(?:per|a|\/)\s*month`,
+  ).exec(text);
+  if (!m) return undefined;
+  // What the unit earns, not what it might earn. "Rental estimate 45,000 to
+  // 55,000 in high season" and "projected 8 to 12 percent" are the owner's
+  // hopes; printing either as income on an investment card is the exact thing
+  // the brief forbids. Read the whole sentence, not the matched fragment.
+  const start = text.lastIndexOf("\n", m.index) + 1;
+  const end = text.indexOf("\n", m.index);
+  const sentence = text.slice(start, end === -1 ? undefined : end);
+  if (
+    /estimate|projected|potential|expected|forecast|up to|if rented|guaranteed|owner figures|varies|could\b|should\b/.test(
+      sentence,
+    )
+  )
+    return undefined;
+  // "Currently earning 300,000-600,000 THB/month" is a range, and a card that
+  // prints the top of it is quoting the best month as if it were the rent.
+  if (/[0-9][0-9,]*\s*(?:-|–|to)\s*[0-9][0-9,]*/.test(sentence)) return undefined;
+  let n = parseFloat(m[1].replace(/,/g, ""));
+  if (!Number.isFinite(n)) return undefined;
+  // "120K baht a month".
+  if (m[2]) n *= 1000;
+  // A monthly rent outside this range is a sale price or a typo, not income.
+  if (n < 3000 || n > 2_000_000) return undefined;
+  return Math.round(n);
+}
+
+export function saleSignals(p: Property): SaleSignals | undefined {
+  if (p.listing_type === "rent") return undefined;
+  const text = `${p.title}\n${p.description}`.toLowerCase();
+  const out: SaleSignals = {};
+
+  const reduced = parsePriceReduced(text, p.price);
+  if (reduced) out.priceReducedFrom = reduced;
+
+  if (/\btenant(ed|s)?\b|rented until|lease in place|sold with a tenant|currently let\b/.test(text)) {
+    out.tenanted = true;
+    const until = parseTenantedUntil(text);
+    if (until) out.tenantedUntil = until;
+  }
+
+  if (/brand[- ]new|newly built|new build|just completed|never lived in|new development/.test(text))
+    out.brandNew = true;
+
+  if (/sea[- ]?view|ocean view|seaview/.test(text) && !/no sea.?view/.test(text))
+    out.seaView = true;
+
+  const income = parseMonthlyIncome(text);
+  if (income) {
+    out.monthlyIncome = income;
+    // A yield needs a real asking price behind it. The Aceller reservation
+    // resale carries its transfer fee in `price`, not the unit price, which
+    // is exactly the kind of row that would print a 150% return.
+    if (p.price && p.price >= 1_000_000) {
+      const y = ((income * 12) / p.price) * 100;
+      if (y >= 1 && y <= 15) out.grossYield = Math.round(y * 10) / 10;
+    }
+  }
+
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/** Is the tenancy still running today? A date that has passed is not a tenant. */
+export function isTenantedNow(p: Property, now = Date.now()): boolean {
+  const s = p.signals;
+  if (!s?.tenanted) return false;
+  if (!s.tenantedUntil) return true;
+  return new Date(`${s.tenantedUntil}T23:59:59Z`).getTime() > now;
+}

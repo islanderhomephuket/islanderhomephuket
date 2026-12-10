@@ -67,6 +67,12 @@ export interface Property {
   rental_term?: import("./rental-term").RentalTermId;
   /** How it reads on the card: "1 year lease only", "6 months minimum". */
   rental_term_label?: string;
+  /**
+   * What a sale listing says about itself — a cut price, a tenant in place,
+   * the rent that tenant pays. Read off the description on the server (see
+   * `lib/sale-signals.ts`); there are no columns for any of it.
+   */
+  signals?: import("./sale-signals").SaleSignals;
 }
 
 export interface Lead {
