@@ -40,10 +40,10 @@ const COVERS: Record<string, SignatureCover> = {
     sub: "Koh Kaew",
   },
   "rawai-new-rooftop-pool-villa-3-bed-12-9m": {
-    // Photo 6, the living room onto the pool, picked by the user.
+    // Living room onto the pool (user-picked style); photos replaced 2026-12-10, now v2/4.jpg.
     headline: "Rooftop\nPool Villa",
     sub: "Brand New, Rawai",
-    image: `${MEDIA}/rawai-new-rooftop-pool-villa-3-bed-12-9m/6.jpg`,
+    image: `${MEDIA}/rawai-new-rooftop-pool-villa-3-bed-12-9m/v2/4.jpg`,
   },
   "thalang-new-modern-3-bed-pool-villa-12-9m": {
     headline: "Modern\n3-Bed Villa",
