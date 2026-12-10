@@ -80,9 +80,9 @@ export const TAB_DEFS: Record<TabId, Tab> = {
     label: "Tenanted Investments",
     shortLabel: "Tenanted",
     kicker: "For Sale",
-    title: "Tenanted investments in Phuket",
+    title: "Hotels and tenanted investments in Phuket",
     description:
-      "Properties sold with the tenant already in place, so the rent starts on the day the transfer does. Only listings whose tenancy the owner has confirmed appear here.",
+      "Hotels for sale with the business already running, and homes sold with the tenant in place, so the income starts on the day the transfer does.",
     href: "/buy",
     viewAll: "See everything for sale",
     more: "More properties for sale",

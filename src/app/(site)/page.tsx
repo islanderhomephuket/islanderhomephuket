@@ -120,10 +120,16 @@ export default async function HomePage() {
     )
     .slice(0, HOME_TAB_COUNT);
 
-  const tenanted = forSale
-    .filter((p) => isTenantedNow(p))
-    .sort((a, b) => (b.price ?? 0) - (a.price ?? 0))
-    .slice(0, HOME_TAB_COUNT);
+  // Hotels for sale lead this tab: a running business with its income already
+  // in place, which is what an investor opening "tenanted" is after (user,
+  // 10/12/2026). Then the homes whose copy says they are sold with a tenant.
+  const isHotelSale = (p: (typeof forSale)[number]) => /hotel|resort/i.test(p.property_type);
+  const tenanted = [
+    ...forSale.filter(isHotelSale).sort((a, b) => (b.price ?? 0) - (a.price ?? 0)),
+    ...forSale
+      .filter((p) => !isHotelSale(p) && isTenantedNow(p))
+      .sort((a, b) => (b.price ?? 0) - (a.price ?? 0)),
+  ].slice(0, HOME_TAB_COUNT);
 
   // Condominiums only: the brief is explicit that no pool villa belongs here.
   const condoPage = PROPERTY_TYPE_PAGES.find((t) => t.slug === "condos");
