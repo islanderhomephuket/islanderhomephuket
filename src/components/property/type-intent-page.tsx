@@ -59,10 +59,16 @@ export async function TypeIntentPage({
   type,
   intent,
   properties,
+  flat = false,
 }: {
   type: PropertyTypePage;
   intent: Intent;
   properties: Property[];
+  /**
+   * One grid of every listing, newest first, with the full filter bar —
+   * no per-area blocks. The user asked for this on /buy/condos (10/12/2026).
+   */
+  flat?: boolean;
 }) {
   const heading = typeIntentHeading(type, intent);
   const verb = intent === "rent" ? "for rent" : "for sale";
@@ -198,16 +204,19 @@ export async function TypeIntentPage({
         </Container>
       </section>
 
-      {/* Listings, grouped by area */}
+      {/* Listings — grouped by area, or one grid when `flat` */}
       <section className="bg-charcoal py-14">
         <Container>
-          <Suspense fallback={grouped}>
+          <Suspense
+            fallback={flat ? <PropertyGrid properties={properties} /> : grouped}
+          >
             <IntentResults
               properties={stripToCardFields(properties)}
               areas={byArea.map((g) => g.area)}
               listingType={intent === "rent" ? "rent" : "sale"}
               noun={`${type.singular}s`}
-              unfiltered={grouped}
+              unfiltered={flat ? undefined : grouped}
+              full={flat}
             />
           </Suspense>
 

@@ -231,7 +231,12 @@ export default async function BuySegmentPage({
   const isHotels = target.type.slug === "hotels";
   return (
     <>
-      <TypeIntentPage type={target.type} intent="buy" properties={properties} />
+      <TypeIntentPage
+        type={target.type}
+        intent="buy"
+        properties={properties}
+        flat={target.type.slug === "condos"}
+      />
       {/* A hotel buyer has different questions, and nobody else owns this set. */}
       <FaqSection
         faqs={isHotels ? HOTEL_FAQS : BUY_FAQS.slice(0, 4)}

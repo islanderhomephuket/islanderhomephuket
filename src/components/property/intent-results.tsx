@@ -1,10 +1,11 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useTransition, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { useCallback, useMemo, useState, useTransition, type ReactNode } from "react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { AreaInfo } from "@/lib/constants";
 import type { Property } from "@/lib/types";
+import { FILTERABLE_AMENITIES } from "@/lib/amenities";
 import {
   applyListingFilters,
   isFiltering,
@@ -27,6 +28,7 @@ export function IntentResults({
   listingType,
   noun,
   unfiltered,
+  full = false,
 }: {
   properties: Property[];
   /** Only the zones that actually have a listing on this page. */
@@ -39,11 +41,18 @@ export function IntentResults({
    * moment a filter is set, and comes back to this when they clear it.
    */
   unfiltered?: ReactNode;
+  /**
+   * The whole filter set — name/project/reference search, bedrooms, bathrooms
+   * and the amenity toggles on top of zone, price and sort — folded behind a
+   * "Filters" button on phones. /buy/condos since 10/12/2026.
+   */
+  full?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const [openMobile, setOpenMobile] = useState(false);
 
   const setParam = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -62,8 +71,8 @@ export function IntentResults({
 
   const filters = useMemo(() => {
     const f = parseListingFilters(new URLSearchParams(params.toString()));
-    return { ...f, query: undefined };
-  }, [params]);
+    return full ? f : { ...f, query: undefined };
+  }, [params, full]);
   const searching = isFiltering(filters);
   const results = useMemo(
     () => (searching ? applyListingFilters(properties, filters, listingType) : properties),
@@ -77,90 +86,190 @@ export function IntentResults({
   const priceSuffix =
     filters.period === "day" ? "/night" : filters.period === "month" ? "/mo" : "";
 
-  return (
+  // `?has=pool,furnished` — the same parameter as the /buy and /rent filter bar.
+  const activeAmenities = new Set((params.get("has") ?? "").split(",").filter(Boolean));
+  const toggleAmenity = (flag: string) => {
+    const next = new Set(activeAmenities);
+    if (next.has(flag)) next.delete(flag);
+    else next.add(flag);
+    setParam({ has: [...next].join(",") });
+  };
+
+  const fields = (
     <>
-      <div
-        className={cn(
-          "flex flex-wrap items-center gap-3 border border-sand bg-charcoal p-4",
-          isPending && "opacity-70",
-        )}
-      >
-        {areas.length > 1 && (
+      {full && (
+        <div className="relative min-w-[14rem] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-paper/40" />
+          <input
+            type="search"
+            defaultValue={params.get("q") ?? ""}
+            placeholder="Search by name, project, reference…"
+            onChange={(e) => setParam({ q: e.target.value })}
+            className="h-12 w-full border border-sand bg-ink pl-10 pr-3 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-gold"
+          />
+        </div>
+      )}
+
+      {areas.length > 1 && (
+        <Select
+          value={filters.area ?? ""}
+          onChange={(v) => setParam({ area: v })}
+          ariaLabel="Zone"
+        >
+          <option value="">All zones</option>
+          {areas.map((a) => (
+            <option key={a.slug} value={a.slug}>
+              {a.name}
+            </option>
+          ))}
+        </Select>
+      )}
+
+      {full && (
+        <>
           <Select
-            value={filters.area ?? ""}
-            onChange={(v) => setParam({ area: v })}
-            ariaLabel="Zone"
+            value={params.get("bedrooms") ?? ""}
+            onChange={(v) => setParam({ bedrooms: v })}
+            ariaLabel="Bedrooms"
           >
-            <option value="">All zones</option>
-            {areas.map((a) => (
-              <option key={a.slug} value={a.slug}>
-                {a.name}
+            <option value="">Beds</option>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <option key={n} value={String(n)}>
+                {n}+ Beds
               </option>
             ))}
           </Select>
-        )}
-
-        {showPeriod && (
-          <div className="flex" role="group" aria-label="Rental period">
-            {(
-              [
-                ["", "All"],
-                ["month", "Monthly"],
-                ["day", "Daily"],
-              ] as const
-            ).map(([v, label]) => {
-              const on = (filters.period ?? "") === v;
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setParam({ period: v })}
-                  className={cn(
-                    "-ml-px h-12 whitespace-nowrap border px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors first:ml-0",
-                    on
-                      ? "relative border-paper bg-paper text-ink"
-                      : "border-sand bg-ink text-paper/60 hover:text-paper",
-                  )}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Keyed on the period so the placeholder (/mo, /night) refreshes. */}
-        <div key={filters.period ?? "all"} className="contents">
-          <PriceRangeFields
-            listingType={listingType}
-            suffix={rent ? priceSuffix : ""}
-            minPrice={params.get("minPrice") ?? ""}
-            maxPrice={params.get("maxPrice") ?? ""}
-            onChange={setParam}
-          />
-        </div>
-
-        <Select
-          value={params.get("sort") ?? "newest"}
-          onChange={(v) => setParam({ sort: v === "newest" ? "" : v })}
-          ariaLabel="Sort"
-        >
-          <option value="newest">Newest</option>
-          <option value="price-asc">Price ↑</option>
-          <option value="price-desc">Price ↓</option>
-        </Select>
-
-        {searching && (
-          <button
-            type="button"
-            onClick={() => router.replace(pathname, { scroll: false })}
-            className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-gold-dark hover:text-paper"
+          <Select
+            value={params.get("bathrooms") ?? ""}
+            onChange={(v) => setParam({ bathrooms: v })}
+            ariaLabel="Bathrooms"
           >
-            <X className="h-3.5 w-3.5" /> Clear
-          </button>
-        )}
+            <option value="">Baths</option>
+            {[1, 2, 3, 4].map((n) => (
+              <option key={n} value={String(n)}>
+                {n}+ Baths
+              </option>
+            ))}
+          </Select>
+        </>
+      )}
+
+      {showPeriod && (
+        <div className="flex" role="group" aria-label="Rental period">
+          {(
+            [
+              ["", "All"],
+              ["month", "Monthly"],
+              ["day", "Daily"],
+            ] as const
+          ).map(([v, label]) => {
+            const on = (filters.period ?? "") === v;
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setParam({ period: v })}
+                className={cn(
+                  "-ml-px h-12 whitespace-nowrap border px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors first:ml-0",
+                  on
+                    ? "relative border-paper bg-paper text-ink"
+                    : "border-sand bg-ink text-paper/60 hover:text-paper",
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Keyed on the period so the placeholder (/mo, /night) refreshes. */}
+      <div key={filters.period ?? "all"} className="contents">
+        <PriceRangeFields
+          listingType={listingType}
+          suffix={rent ? priceSuffix : ""}
+          minPrice={params.get("minPrice") ?? ""}
+          maxPrice={params.get("maxPrice") ?? ""}
+          onChange={setParam}
+        />
       </div>
+
+      {full &&
+        FILTERABLE_AMENITIES.filter((a) => rent || a.flag !== "short-term").map(
+          ({ flag, label }) => (
+            <button
+              key={flag}
+              type="button"
+              onClick={() => toggleAmenity(flag)}
+              aria-pressed={activeAmenities.has(flag)}
+              className={cn(
+                "h-12 whitespace-nowrap border px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors",
+                activeAmenities.has(flag)
+                  ? "border-paper bg-paper text-ink"
+                  : "border-sand bg-ink text-paper/60 hover:text-paper",
+              )}
+            >
+              {label}
+            </button>
+          ),
+        )}
+
+      <Select
+        value={params.get("sort") ?? "newest"}
+        onChange={(v) => setParam({ sort: v === "newest" ? "" : v })}
+        ariaLabel="Sort"
+      >
+        <option value="newest">Newest</option>
+        <option value="price-asc">Price ↑</option>
+        <option value="price-desc">Price ↓</option>
+      </Select>
+
+      {searching && (
+        <button
+          type="button"
+          onClick={() => router.replace(pathname, { scroll: false })}
+          className="inline-flex items-center justify-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-gold-dark hover:text-paper"
+        >
+          <X className="h-3.5 w-3.5" /> Clear
+        </button>
+      )}
+    </>
+  );
+
+  return (
+    <>
+      {full ? (
+        <div className={cn(isPending && "opacity-70")}>
+          <div className="hidden flex-wrap items-center gap-3 border border-sand bg-charcoal p-4 lg:flex">
+            {fields}
+          </div>
+          <div className="lg:hidden">
+            <button
+              type="button"
+              onClick={() => setOpenMobile((v) => !v)}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 border border-sand bg-ink text-sm font-semibold uppercase tracking-[0.16em] text-paper"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Filters{searching ? " · Active" : ""}
+            </button>
+            {openMobile && (
+              <div className="mt-3 flex flex-col gap-3 border border-sand bg-charcoal p-4">
+                {fields}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-3 border border-sand bg-charcoal p-4",
+            isPending && "opacity-70",
+          )}
+        >
+          {fields}
+        </div>
+      )}
 
       {searching && (
         <p className="mt-6 text-sm text-paper/60">
