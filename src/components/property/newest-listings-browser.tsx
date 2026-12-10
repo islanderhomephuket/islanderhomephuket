@@ -1,13 +1,16 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { PropertyGrid } from "@/components/property/property-grid";
 import {
   PriceRangeFields,
   Select,
 } from "@/components/property/property-filters";
 import { AREAS } from "@/lib/constants";
+import { FILTERABLE_AMENITIES, type AmenityFlag } from "@/lib/amenities";
+import { applyListingFilters, rentPeriodOf } from "@/lib/listing-filters";
+import { PROPERTY_TYPE_PAGES, normalizePropertyType } from "@/lib/property-type-pages";
 import {
   filterNewest,
   filterNewestByIntent,
@@ -115,6 +118,26 @@ export function NewestListingsBrowser({
   const minPrice = params.get("minPrice") ?? "";
   const maxPrice = params.get("maxPrice") ?? "";
   const sort = params.get("sort") ?? "newest";
+  // The rest of the set, the same parameters the /buy and /rent bars use, so
+  // a link built on one page means the same thing on this one.
+  const query = params.get("q") ?? "";
+  const typeSlug = params.get("type") ?? "";
+  const bedrooms = params.get("bedrooms") ?? "";
+  const bathrooms = params.get("bathrooms") ?? "";
+  const period = params.get("period") ?? "";
+  const amenityParam = params.get("has") ?? "";
+  // Memoised on the string, so the array itself is stable between renders and
+  // can be a plain dependency below.
+  const amenities = useMemo(
+    () =>
+      amenityParam
+        .split(",")
+        .filter((a): a is AmenityFlag =>
+          FILTERABLE_AMENITIES.some((x) => x.flag === a),
+        ),
+    [amenityParam],
+  );
+  const [openMobile, setOpenMobile] = useState(false);
 
   const counts = useMemo(
     () => ({
@@ -134,9 +157,57 @@ export function NewestListingsBrowser({
     })).filter((z) => z.count > 0);
   }, [properties, intent]);
 
+  /** Only the property types holding something on this side of the market. */
+  const types = useMemo(() => {
+    const inIntent = filterNewestByIntent(properties, intent);
+    return PROPERTY_TYPE_PAGES.map((t) => ({
+      slug: t.slug,
+      label: t.plural,
+      count: inIntent.filter((p) =>
+        t.match.some(
+          (m) => normalizePropertyType(p.property_type) === normalizePropertyType(m),
+        ),
+      ).length,
+    })).filter((t) => t.count > 0);
+  }, [properties, intent]);
+
+  /** Nightly and monthly both on this side? Then the period switch is worth showing. */
+  const showPeriod = useMemo(() => {
+    if (intent !== "rent") return false;
+    const inIntent = filterNewestByIntent(properties, "rent");
+    return (
+      inIntent.some((p) => rentPeriodOf(p) === "day") &&
+      inIntent.some((p) => rentPeriodOf(p) === "month")
+    );
+  }, [properties, intent]);
+
   const matching = useMemo(() => {
     let out = filterNewest(properties, intent, bandId);
     if (areaSlug) out = out.filter((p) => p.area_slug === areaSlug);
+
+    /**
+     * Search, type, bedrooms, bathrooms and the amenity toggles run through
+     * the same matchers as /buy and /rent, so "3 bed pool" narrows a list the
+     * same way wherever it is typed. Price and sort are left to the block
+     * below: under "All" a sale price and a monthly rent share a column and
+     * neither of those functions can know which one a listing is being
+     * compared on.
+     */
+    out = applyListingFilters(
+      out,
+      {
+        query: query || undefined,
+        propertyType: typeSlug
+          ? PROPERTY_TYPE_PAGES.find((t) => t.slug === typeSlug)?.match[0]
+          : undefined,
+        bedrooms: bedrooms ? Number(bedrooms) : undefined,
+        bathrooms: bathrooms ? Number(bathrooms) : undefined,
+        amenities: amenities.length ? amenities : undefined,
+      },
+      intent === "rent" ? "rent" : "sale",
+    );
+    if (period && intent === "rent")
+      out = out.filter((p) => rentPeriodOf(p) === period);
 
     /**
      * The figure this listing is compared on. Under "All" a sale price and a
@@ -172,16 +243,48 @@ export function NewestListingsBrowser({
       });
     }
     return out;
-  }, [properties, intent, bandId, areaSlug, minPrice, maxPrice, sort]);
+  }, [
+    properties,
+    intent,
+    bandId,
+    areaSlug,
+    minPrice,
+    maxPrice,
+    sort,
+    query,
+    typeSlug,
+    bedrooms,
+    bathrooms,
+    period,
+    amenities,
+  ]);
 
   const shown = matching.slice(0, cap);
+  /** How many controls are set, for the Filters button on phones. */
+  const activeCount =
+    (areaSlug ? 1 : 0) +
+    (minPrice ? 1 : 0) +
+    (maxPrice ? 1 : 0) +
+    (query ? 1 : 0) +
+    (typeSlug ? 1 : 0) +
+    (bedrooms ? 1 : 0) +
+    (bathrooms ? 1 : 0) +
+    (period ? 1 : 0) +
+    (sort !== "newest" ? 1 : 0) +
+    amenities.length;
   const filtered =
     intent !== "all" ||
     bandId != null ||
     areaSlug !== "" ||
     minPrice !== "" ||
     maxPrice !== "" ||
-    sort !== "newest";
+    sort !== "newest" ||
+    query !== "" ||
+    typeSlug !== "" ||
+    bedrooms !== "" ||
+    bathrooms !== "" ||
+    period !== "" ||
+    amenities.length > 0;
 
   return (
     <>
@@ -205,6 +308,8 @@ export function NewestListingsBrowser({
                     price: null,
                     minPrice: null,
                     maxPrice: null,
+                    // Daily/monthly is a rental question.
+                    period: id === "rent" ? period || null : null,
                   });
                   setResetKey((n) => n + 1);
                 }}
@@ -230,7 +335,117 @@ export function NewestListingsBrowser({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        {/* Phones get a button rather than ten controls stacked over the
+            grid. The number on it is how many are set, so a filter left on
+            from an earlier search is visible while it is folded away. */}
+        <button
+          type="button"
+          onClick={() => setOpenMobile((v) => !v)}
+          aria-expanded={openMobile}
+          className="inline-flex h-12 items-center justify-center gap-2 self-start border border-sand bg-ink px-4 text-xs font-semibold uppercase tracking-[0.14em] text-paper/70 transition-colors hover:text-paper lg:hidden"
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          Filters
+          {activeCount > 0 && (
+            <span className="rounded-full bg-paper px-2 py-0.5 text-[0.6rem] text-ink">
+              {activeCount}
+            </span>
+          )}
+        </button>
+
+        <div
+          className={cn(
+            // The whole set is a lot of controls for a phone, so below lg it
+            // sits behind the Filters button and opens in place.
+            "flex-wrap items-center gap-3",
+            openMobile ? "flex" : "hidden lg:flex",
+          )}
+        >
+          <div className="relative min-w-[13rem] flex-1 lg:max-w-[16rem]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-paper/40" />
+            <input
+              // Uncontrolled, so Clear has to remount it to empty the box —
+              // the same reason the price fields carry this key.
+              key={resetKey}
+              type="search"
+              defaultValue={query}
+              placeholder="Name, project, reference…"
+              onChange={(e) => writeSearch({ q: e.target.value || null })}
+              className="h-12 w-full border border-sand bg-ink pl-10 pr-3 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-gold"
+            />
+          </div>
+
+          {types.length > 1 && (
+            <Select
+              value={typeSlug}
+              onChange={(v) => writeSearch({ type: v || null })}
+              ariaLabel="Property type"
+            >
+              <option value="">All types</option>
+              {types.map((t) => (
+                <option key={t.slug} value={t.slug}>
+                  {t.label} ({t.count})
+                </option>
+              ))}
+            </Select>
+          )}
+
+          <Select
+            value={bedrooms}
+            onChange={(v) => writeSearch({ bedrooms: v || null })}
+            ariaLabel="Bedrooms"
+          >
+            <option value="">Beds</option>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <option key={n} value={String(n)}>
+                {n}+ Beds
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            value={bathrooms}
+            onChange={(v) => writeSearch({ bathrooms: v || null })}
+            ariaLabel="Bathrooms"
+          >
+            <option value="">Baths</option>
+            {[1, 2, 3, 4].map((n) => (
+              <option key={n} value={String(n)}>
+                {n}+ Baths
+              </option>
+            ))}
+          </Select>
+
+          {showPeriod && (
+            <div className="flex" role="group" aria-label="Rental period">
+              {(
+                [
+                  ["", "All"],
+                  ["month", "Monthly"],
+                  ["day", "Daily"],
+                ] as const
+              ).map(([v, label]) => {
+                const on = period === v;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => writeSearch({ period: v || null })}
+                    className={cn(
+                      "-ml-px h-12 whitespace-nowrap border px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors first:ml-0",
+                      on
+                        ? "relative border-paper bg-paper text-ink"
+                        : "border-sand bg-ink text-paper/60 hover:text-paper",
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {zones.length > 1 && (
             <Select
               value={areaSlug}
@@ -261,6 +476,33 @@ export function NewestListingsBrowser({
             </div>
           )}
 
+          {FILTERABLE_AMENITIES.filter(
+            (a) => intent === "rent" || a.flag !== "short-term",
+          ).map(({ flag, label }) => {
+            const on = amenities.includes(flag);
+            return (
+              <button
+                key={flag}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  const next = on
+                    ? amenities.filter((a) => a !== flag)
+                    : [...amenities, flag];
+                  writeSearch({ has: next.join(",") || null });
+                }}
+                className={cn(
+                  "h-12 whitespace-nowrap border px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors",
+                  on
+                    ? "border-paper bg-paper text-ink"
+                    : "border-sand bg-ink text-paper/60 hover:text-paper",
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
+
           <Select
             value={sort}
             onChange={(v) => writeSearch({ sort: v === "newest" ? null : v })}
@@ -282,6 +524,12 @@ export function NewestListingsBrowser({
                   minPrice: null,
                   maxPrice: null,
                   sort: null,
+                  q: null,
+                  type: null,
+                  bedrooms: null,
+                  bathrooms: null,
+                  period: null,
+                  has: null,
                 });
                 setResetKey((n) => n + 1);
               }}
