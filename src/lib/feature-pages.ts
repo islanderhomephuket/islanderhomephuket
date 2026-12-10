@@ -69,6 +69,14 @@ export const isLuxuryVilla = (p: Property) =>
 export const isVillaOrHouse = (p: Property) =>
   /villa|house/i.test(p.property_type ?? "") && !/townhouse/i.test(p.property_type ?? "");
 
+/**
+ * Any house to live in: villas, houses AND townhouses/townhomes. The rental
+ * "Houses & Villas" page uses this - the user expects a ฿30k Chalong townhouse
+ * (CHA-172) to show there (10/12/2026). Luxury filters keep isVillaOrHouse.
+ */
+export const isAnyHouse = (p: Property) =>
+  /villa|house|townhome/i.test(p.property_type ?? "");
+
 /** "Condominium", "Apartment", and the one row entered as "Condo". */
 const isCondo = (p: Property) => /condo|apartment/i.test(p.property_type ?? "");
 
@@ -173,7 +181,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
     intent: "rent",
     heading: "Houses & Villas for Rent in Phuket",
     label: "Houses & villas for rent",
-    match: isVillaOrHouse,
+    match: isAnyHouse,
   },
   {
     slug: "monthly",

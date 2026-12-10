@@ -6,7 +6,7 @@ import {
   isLongTermCondo,
   isLuxuryLongTerm,
   isLuxuryShortTerm,
-  isVillaOrHouse,
+  isAnyHouse,
 } from "@/lib/feature-pages";
 import { matchesIntent } from "@/lib/seo";
 import type { Property } from "@/lib/types";
@@ -65,8 +65,8 @@ const CATEGORIES: Category[] = [
     // condos - a house to live in, at any budget.
     title: "Houses & Villas for Rent",
     href: "/rent/houses-villas",
-    blurb: "Detached homes to live in, from ฿23,000 a month",
-    match: (p) => matchesIntent(p, "rent") && isVillaOrHouse(p),
+    blurb: "Houses, villas and townhouses to live in, any budget",
+    match: (p) => matchesIntent(p, "rent") && isAnyHouse(p),
     fallback: "/properties/villa-3.webp",
   },
 ];
