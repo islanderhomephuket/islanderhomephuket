@@ -66,7 +66,7 @@ export const isLuxuryVilla = (p: Property) =>
   isVillaOrHouse(p) && (Number(p.price) || 0) >= LUXURY_MIN_PRICE;
 
 /** A villa or house — the detached format, townhouses excluded. */
-const isVillaOrHouse = (p: Property) =>
+export const isVillaOrHouse = (p: Property) =>
   /villa|house/i.test(p.property_type ?? "") && !/townhouse/i.test(p.property_type ?? "");
 
 /** "Condominium", "Apartment", and the one row entered as "Condo". */
@@ -123,7 +123,8 @@ export interface FeaturePage {
     | "sea-view"
     | "luxury-short-term"
     | "luxury-long-term"
-    | "long-term-condos";
+    | "long-term-condos"
+    | "houses-villas";
   intent: Intent;
   /**
    * false keeps the page reachable but out of search, the sitemap and the
@@ -163,6 +164,16 @@ export const FEATURE_PAGES: FeaturePage[] = [
     heading: "Condos for Long-Term Rent in Phuket",
     label: "Condos, yearly",
     match: isLongTermCondo,
+  },
+  {
+    // The fourth homepage card, 10/12/2026. The three above it are all
+    // "luxury" or "condo"; this is the plain answer for a family looking for
+    // a house to live in, at any budget - 115 of the 229 live rentals.
+    slug: "houses-villas",
+    intent: "rent",
+    heading: "Houses & Villas for Rent in Phuket",
+    label: "Houses & villas for rent",
+    match: isVillaOrHouse,
   },
   {
     slug: "monthly",

@@ -6,6 +6,7 @@ import {
   isLongTermCondo,
   isLuxuryLongTerm,
   isLuxuryShortTerm,
+  isVillaOrHouse,
 } from "@/lib/feature-pages";
 import { matchesIntent } from "@/lib/seo";
 import type { Property } from "@/lib/types";
@@ -58,14 +59,14 @@ const CATEGORIES: Category[] = [
     fallback: "/properties/interior-3.jpg",
   },
   {
-    title: "Property for Sale",
-    // `/buy` unfiltered opens on a grid of areas, which is one more click
-    // before anyone sees a house. Any real filter switches it to the flat
-    // grid, and sorting by price is the one that costs nothing and reads
-    // right here: the whole sale book, dearest first.
-    href: "/buy?sort=price-desc",
-    blurb: "Villas, houses and condos on the market now",
-    match: (p) => matchesIntent(p, "buy"),
+    // Was "Property for Sale" until 10/12/2026. The sale book has five tabs
+    // of its own further down the page and its own link in the header; this
+    // slot does more work as the one rental card that is not about luxury or
+    // condos - a house to live in, at any budget.
+    title: "Houses & Villas for Rent",
+    href: "/rent/houses-villas",
+    blurb: "Detached homes to live in, from ฿23,000 a month",
+    match: (p) => matchesIntent(p, "rent") && isVillaOrHouse(p),
     fallback: "/properties/villa-3.webp",
   },
 ];
@@ -81,20 +82,28 @@ const CATEGORIES: Category[] = [
  */
 const PICTURES_BADLY = /hotel|land/i;
 
-function pickCover(properties: Property[], match: Category["match"]) {
-  const matched = properties.filter(
-    (p) => match(p) && p.cover_image && !PICTURES_BADLY.test(p.property_type ?? ""),
-  );
-  if (matched.length === 0) return null;
-  return matched.reduce((best, p) =>
-    (Number(p.price) || 0) > (Number(best.price) || 0) ? p : best,
-  );
+function pickCover(
+  properties: Property[],
+  match: Category["match"],
+  taken: Set<string>,
+) {
+  const matched = properties
+    .filter((p) => match(p) && p.cover_image && !PICTURES_BADLY.test(p.property_type ?? ""))
+    // Dearest first, and skip anything an earlier card already shows: the
+    // categories overlap, so the priciest villa to rent headed both
+    // Short-Term Luxury and Houses & Villas and the grid read as two copies
+    // of the same photograph.
+    .sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+  return matched.find((p) => !taken.has(p.cover_image!)) ?? matched[0] ?? null;
 }
 
 export function CategoryCards({ properties }: { properties: Property[] }) {
+  const taken = new Set<string>();
   const cards = CATEGORIES.map((c) => {
     const count = properties.filter(c.match).length;
-    return { ...c, count, cover: pickCover(properties, c.match)?.cover_image ?? c.fallback };
+    const cover = pickCover(properties, c.match, taken)?.cover_image ?? c.fallback;
+    taken.add(cover);
+    return { ...c, count, cover };
   });
 
   return (
