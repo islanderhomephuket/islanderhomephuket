@@ -14,19 +14,14 @@ import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ZoneCard } from "@/components/property/zone-card";
 import { BlogCard } from "@/components/blog/blog-card";
-import {
-  AREAS,
-  FEATURED_PINNED,
-  HERO_SLIDES,
-  HOME_TAB_COUNT,
-} from "@/lib/constants";
+import { AREAS, HERO_SLIDES, HOME_TAB_COUNT } from "@/lib/constants";
 import { formatRent, formatTHB } from "@/lib/utils";
 import type { Property } from "@/lib/types";
 import { HomeListingTabs } from "@/components/home/home-listing-tabs";
 import { isForRent, isForSale } from "@/lib/newest-filters";
 import { getAmenityPage, isOnAmenityPage } from "@/lib/amenity-pages";
 import {
-  getFeaturedProperties,
+  getSignatureProperties,
   getBlogPosts,
   getProperties,
   getNewestProperties,
@@ -74,11 +69,7 @@ const monthly = (p: Property) =>
 
 export default async function HomePage() {
   const [featured, posts, all, newestWeek] = await Promise.all([
-    // Signature is exactly the hand-picked set, nothing topped up behind it:
-    // the point of the row is that it reads as one shelf. Eight slots left two
-    // to whatever was featured most recently, which is how a condo and a
-    // monthly rental ended up next to the houses (user, 10/12/2026).
-    getFeaturedProperties(FEATURED_PINNED.length),
+    getSignatureProperties(),
     getBlogPosts(),
     getProperties(),
     getNewestProperties(Number.MAX_SAFE_INTEGER, NEWEST_DAYS),

@@ -214,16 +214,22 @@ export const getProperties = cache(
   },
 );
 
-export const getFeaturedProperties = cache(
-  async (limit = 6): Promise<Property[]> => {
-    const all = await getProperties({ featured: true });
-    const pinned = FEATURED_PINNED.map((slug) =>
-      all.find((p) => p.slug === slug),
-    ).filter((p): p is Property => p != null);
-    const rest = all.filter((p) => !pinned.includes(p));
-    return [...pinned, ...rest].slice(0, limit);
-  },
-);
+/**
+ * The homepage's Signature row: the slugs in FEATURED_PINNED, in that order,
+ * and nothing else.
+ *
+ * It used to top the row up from the rest of the featured listings, which is
+ * fine while the row is called "Signature" and awful once it is called "Pool
+ * villas 10-20M": a pinned listing turned draft in another session, the gap
+ * closed over with a 6.5M smart home, and the heading was lying about it. A
+ * short row is the honest answer - a missing listing should show as missing.
+ */
+export const getSignatureProperties = cache(async (): Promise<Property[]> => {
+  const all = await getProperties({ featured: true });
+  return FEATURED_PINNED.map((slug) => all.find((p) => p.slug === slug)).filter(
+    (p): p is Property => p != null,
+  );
+});
 
 /** How long a listing stays on the Newest list. Matches the 7-day "New" badge on cards. */
 export const NEWEST_DAYS = 7;
