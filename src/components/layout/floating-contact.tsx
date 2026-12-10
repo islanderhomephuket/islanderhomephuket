@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { MessageCircle, X } from "lucide-react";
 import { CONTACT } from "@/lib/constants";
 import {
@@ -28,6 +29,10 @@ const channels = [
 
 export function FloatingContact() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // Property pages have their own bottom bar on phones and the enquiry panel
+  // on desktop, both sending the listing's ID — see MobileEnquiryBar.
+  if (pathname?.startsWith("/properties/")) return null;
 
   return (
     <div data-cta="floating" className="fixed bottom-6 right-5 z-40 flex flex-col items-end gap-3 sm:bottom-8 sm:right-8">

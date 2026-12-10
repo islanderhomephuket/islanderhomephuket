@@ -22,6 +22,9 @@ import { parseRentalTerm, rentalTermSentence } from "@/lib/rental-term";
 import { MapEmbed } from "@/components/property/map-embed";
 import { PropertyGrid } from "@/components/property/property-grid";
 import { ContactForm } from "@/components/forms/contact-form";
+import { MobileEnquiryBar } from "@/components/property/mobile-enquiry-bar";
+import { PropertyViewTracker } from "@/components/analytics/property-view-tracker";
+import { enquiryMessage } from "@/lib/enquiry";
 import { WhatsAppIcon, LineIcon } from "@/components/brand/contact-icons";
 import { CONTACT, getArea, whatsappLink, SITE } from "@/lib/constants";
 import {
@@ -127,13 +130,18 @@ export default async function PropertyDetailPage({
   // The term goes into the message the visitor sends us, not just onto the
   // page they skimmed: it arrives in the chat in their own words, so the
   // mismatch shows up in the first line instead of three replies later.
-  const enquiryMessage = [
-    `Hi Islander Home, I'm interested in "${property.title}" (Ref: ${property.reference ?? property.slug}).`,
-    term ? `Rental term: ${term.label}.` : null,
-    "Please send more details.",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  // Same builder for every button on this page — see lib/enquiry.ts.
+  const enquiryListing = {
+    ref: property.reference ?? property.slug,
+    title: property.title,
+    price: isBoth ? `${saleStr} or ${rentStr}` : price,
+    url: `${SITE.url}/properties/${property.slug}`,
+    term: term?.label ?? null,
+  };
+  const enquiryMsg = enquiryMessage(enquiryListing, "general", "enquiry panel");
+  const headerMsg = enquiryMessage(enquiryListing, "general", "header button");
+  const barGeneralMsg = enquiryMessage(enquiryListing, "general", "mobile bar");
+  const barViewingMsg = enquiryMessage(enquiryListing, "viewing", "mobile bar");
   const updatedLabel = formatDateShort(property.updated_at || property.created_at);
 
   const specs = [
@@ -181,7 +189,9 @@ export default async function PropertyDetailPage({
         hidden
         data-listing-intent={property.listing_type === "rent" ? "rent" : "buy"}
         data-listing-ref={property.reference ?? property.slug}
+        data-listing-wa={whatsappLink(headerMsg)}
       />
+      <PropertyViewTracker />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -436,7 +446,7 @@ export default async function PropertyDetailPage({
 
                 <div data-cta="listing" className="mt-5 grid grid-cols-2 gap-3">
                   <a
-                    href={whatsappLink(enquiryMessage)}
+                    href={whatsappLink(enquiryMsg)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex h-12 items-center justify-center gap-2 bg-[#25D366] text-xs font-semibold uppercase tracking-[0.14em] text-white"
@@ -482,6 +492,10 @@ export default async function PropertyDetailPage({
           </Container>
         </section>
       )}
+      <MobileEnquiryBar
+        generalMessage={barGeneralMsg}
+        viewingMessage={barViewingMsg}
+      />
     </article>
   );
 }

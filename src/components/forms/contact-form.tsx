@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Loader2, CheckCircle2, Send } from "lucide-react";
 import { whatsappLink } from "@/lib/constants";
 import { WhatsAppIcon } from "@/components/brand/contact-icons";
+import { trackEvent } from "@/lib/track";
 
 export function ContactForm({
   propertyId,
@@ -60,6 +61,7 @@ export function ContactForm({
         throw new Error(body.error || "Something went wrong. Please try again.");
       }
       setStatus("success");
+      if (source === "property-detail") trackEvent("enquiry_submit");
       form.reset();
     } catch (err) {
       setStatus("error");

@@ -72,6 +72,15 @@ export function ContactClickTracker() {
       const channel = channelOf(a.getAttribute("href") ?? "");
       if (!channel) return;
 
+      // On a property page, a bare WhatsApp link (header "Enquire", footer,
+      // blog copy) gets the listing's full message — ID, name, price, link —
+      // instead of opening an empty chat. Capture phase, so the new href is
+      // the one the browser follows.
+      if (channel === "whatsapp" && !/[?&]text=/.test(a.href)) {
+        const wa = document.querySelector<HTMLElement>("[data-listing-wa]")?.dataset.listingWa;
+        if (wa) a.href = wa;
+      }
+
       const path = location.pathname;
       const placement =
         a.closest<HTMLElement>("[data-cta]")?.dataset.cta ??

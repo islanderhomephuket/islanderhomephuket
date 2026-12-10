@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X, Expand } from "lucide-react";
 import type { Property, PropertyImage } from "@/lib/types";
 import { imageAlt } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/track";
 
 export function Gallery({
   images,
@@ -35,6 +36,24 @@ export function Gallery({
     Math.max(0, pics.findIndex((p) => p.is_cover)),
   );
   const [lightbox, setLightbox] = useState(false);
+
+  // Gallery interest, once each per page: the lightbox opened, and a third
+  // distinct photo looked at. See lib/track.ts.
+  const seen = useRef<Set<number>>(new Set());
+  const sent = useRef({ open: false, three: false });
+  useEffect(() => {
+    seen.current.add(active);
+    if (!sent.current.three && seen.current.size >= 3) {
+      sent.current.three = true;
+      trackEvent("gallery_photos_3");
+    }
+  }, [active]);
+  useEffect(() => {
+    if (lightbox && !sent.current.open) {
+      sent.current.open = true;
+      trackEvent("gallery_open");
+    }
+  }, [lightbox]);
 
   const go = useCallback(
     (dir: number) => {
