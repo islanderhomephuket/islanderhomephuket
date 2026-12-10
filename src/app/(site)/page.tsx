@@ -104,19 +104,58 @@ export default async function HomePage() {
     )
     .slice(0, HOME_TAB_COUNT);
 
-  // Hotels for sale lead this tab: a running business with its income already
-  // in place, which is what an investor opening "tenanted" is after (user,
-  // 10/12/2026). Then the homes whose copy says they are sold with a tenant.
-  const isHotelSale = (p: (typeof forSale)[number]) => /hotel|resort/i.test(p.property_type);
-  const tenanted = [
-    ...forSale.filter(isHotelSale).sort((a, b) => (b.price ?? 0) - (a.price ?? 0)),
-    ...forSale
-      .filter((p) => !isHotelSale(p) && isTenantedNow(p))
-      .sort((a, b) => (b.price ?? 0) - (a.price ?? 0)),
-  ].slice(0, HOME_TAB_COUNT);
-
   // Condominiums only: the brief is explicit that no pool villa belongs here.
   const condoPage = PROPERTY_TYPE_PAGES.find((t) => t.slug === "condos");
+
+  /**
+   * Property Investment: everything bought for what it earns, condominiums
+   * excepted — they have their own tab, and one listing must never sit in
+   * both (user, 10/12/2026).
+   *
+   * A listing earns its place only on evidence written in its own copy. The
+   * rank is how good that evidence is, strongest first, so nothing is sold as
+   * an investment on our say-so:
+   *
+   *   0  a hotel or resort already trading
+   *   1  a tenant in place and the rent they pay
+   *   2  a tenant in place, no figure written down
+   *   3  rental history or income stated in the copy
+   *   4  a rent the owner advertises — demand, not proof of it
+   *
+   * No rank, no tab. Yields are not computed here: the card prints one only
+   * where `sale-signals` could read both a real rent and a real asking price.
+   */
+  const INVESTMENT_HISTORY =
+    /rental history|currently earning|income[- ]producing|rental income|hotel licen[cs]e|fully booked|occupanc/i;
+  const investmentRank = (p: (typeof forSale)[number]) => {
+    if (/hotel|resort/i.test(p.property_type)) return 0;
+    if (isTenantedNow(p)) return p.signals?.monthlyIncome ? 1 : 2;
+    if (INVESTMENT_HISTORY.test(`${p.title}\n${p.description ?? ""}`)) return 3;
+    if (p.signals?.monthlyIncome) return 4;
+    return -1;
+  };
+  const investmentRanked = forSale
+    .filter((p) => !(condoPage && isPropertyTypeMatch(p, condoPage)))
+    .map((p) => ({ p, rank: investmentRank(p) }))
+    .filter((x) => x.rank >= 0)
+    .sort(
+      (a, b) =>
+        a.rank - b.rank ||
+        (b.p.signals?.grossYield ?? -1) - (a.p.signals?.grossYield ?? -1) ||
+        (b.p.price ?? 0) - (a.p.price ?? 0),
+    );
+  // Four hotels outrank every villa on evidence and would take the whole
+  // first row, leaving a tab called "property investment" with no property
+  // anyone buying at 10-20M could reach. Two lead; the rest are on /buy.
+  const HOTELS_SHOWN = 2;
+  let hotelsTaken = 0;
+  const investment: Property[] = [];
+  for (const { p, rank } of investmentRanked) {
+    if (investment.length >= HOME_TAB_COUNT) break;
+    if (rank === 0 && ++hotelsTaken > HOTELS_SHOWN) continue;
+    investment.push(p);
+  }
+
   const condoInvestment = (
     condoPage ? forSale.filter((p) => isPropertyTypeMatch(p, condoPage)) : []
   )
@@ -151,12 +190,12 @@ export default async function HomePage() {
         <section className="bg-ink py-24 sm:py-32">
           <Container>
             <HomeListingTabs
-              tabs={["band", "newest-buy", "reduced", "tenanted", "condo-investment"]}
+              tabs={["band", "newest-buy", "reduced", "investment", "condo-investment"]}
               sets={{
                 band: stripToCardFields(band),
                 "newest-buy": stripToCardFields(newestBuy),
                 reduced: stripToCardFields(priceReduced),
-                tenanted: stripToCardFields(tenanted),
+                investment: stripToCardFields(investment),
                 "condo-investment": stripToCardFields(condoInvestment),
               }}
             />

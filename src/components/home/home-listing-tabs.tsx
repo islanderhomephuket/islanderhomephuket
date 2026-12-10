@@ -12,7 +12,7 @@ export type TabId =
   | "band"
   | "newest-buy"
   | "reduced"
-  | "tenanted"
+  | "investment"
   | "condo-investment"
   | "rent-pool"
   | "newest-rent";
@@ -76,17 +76,18 @@ export const TAB_DEFS: Record<TabId, Tab> = {
     more: "More properties for sale",
     empty: "No reduced prices on the books right now. Browse everything for sale instead.",
   },
-  tenanted: {
-    label: "Tenanted Investments",
-    shortLabel: "Tenanted",
+  investment: {
+    label: "Property Investment",
+    shortLabel: "Investment",
     kicker: "For Sale",
-    title: "Hotels and tenanted investments in Phuket",
+    title: "Property investment in Phuket",
     description:
-      "Hotels for sale with the business already running, and homes sold with the tenant in place, so the income starts on the day the transfer does.",
+      "Villas, houses and hotels bought for what they earn: a business already trading, a tenant already paying, or a rent the owner has put on record. Condominiums have a tab of their own.",
     href: "/buy",
     viewAll: "See everything for sale",
     more: "More properties for sale",
-    empty: "Nothing tenanted on the market right now. Browse everything for sale instead.",
+    empty:
+      "No income-producing properties on the books right now. Browse everything for sale instead.",
   },
   "condo-investment": {
     label: "Condo Investment",
@@ -134,7 +135,7 @@ export const TAB_DEFS: Record<TabId, Tab> = {
  * The homepage runs two of these: the five sale categories, then the rentals.
  * They were one block of four until 10/12/2026, when the sale side grew to
  * five and keeping a rental among them stopped making sense — whoever is
- * reading "price reduced" and "tenanted" is not the person asking what came
+ * reading "price reduced" and "property investment" is not the person asking what came
  * in to rent this week.
  *
  * Every list is prepared on the server, so switching tabs costs nothing, but
