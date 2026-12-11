@@ -8,6 +8,7 @@ import {
   Building2,
   Inbox,
   Newspaper,
+  ShieldCheck,
   ExternalLink,
   LogOut,
   Menu,
@@ -22,6 +23,7 @@ const LINKS = [
   { href: "/admin/properties", label: "Properties", icon: Building2 },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/blog", label: "Journal", icon: Newspaper },
+  { href: "/admin/visa", label: "Visa records", icon: ShieldCheck },
 ];
 
 export function AdminSidebar({ live }: { live: boolean }) {

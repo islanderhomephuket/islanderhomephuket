@@ -13,6 +13,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Suspense } from "react";
 import { PropertyGrid } from "@/components/property/property-grid";
 import { IntentResults } from "@/components/property/intent-results";
+import { VisaGuideLink } from "@/components/property/visa-guide-link";
 import { ButtonLink } from "@/components/ui/button";
 import { AREAS } from "@/lib/constants";
 import { amenityPagesFor, type AmenityPage } from "@/lib/amenity-pages";
@@ -94,6 +95,7 @@ export function AmenityIntentPage({
             )}
           </p>
           <p className="mt-3 max-w-2xl text-sm text-paper/55">{page.blurb}</p>
+          {intent === "buy" && <VisaGuideLink />}
         </Container>
       </section>
 

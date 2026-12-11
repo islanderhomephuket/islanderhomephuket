@@ -145,3 +145,55 @@ export function faqJsonLd(faqs: Faq[]) {
     })),
   };
 }
+
+/**
+ * The visa guide's questions, for /phuket-property-and-thailand-visa-guide.
+ *
+ * Immigration is the one subject on this site where a confident sentence can
+ * cost a reader a great deal of money, so every answer here says who to
+ * confirm it with, and nothing is stated as settled that the page itself
+ * marks as pending. Where sources conflict — the three-year lease above all —
+ * the answer says so rather than picking the convenient side.
+ */
+export const VISA_FAQS: Faq[] = [
+  {
+    q: "Can buying a villa give me a Thai visa?",
+    a: "Not on its own. A foreigner cannot own land in Thailand, so a villa is normally held on a registered lease or through a Thai company, and the reduced property investment route is reported to require a completed condominium registered in your own personal name. A villa can be an excellent purchase; it is not a visa. Confirm your own position with a Thai immigration lawyer before you buy.",
+  },
+  {
+    q: "Can a foreigner buy a condominium in Phuket?",
+    a: "Yes, freehold, in your own name. Under the Condominium Act foreign buyers together may own up to 49% of a building's total saleable floor area, and a building already at its quota cannot register another foreign owner whatever the price. Check the quota before you pay a deposit, not after.",
+  },
+  {
+    q: "Does a completed THB 3 million condominium qualify?",
+    a: "It is reported to, provided the unit is completed, registered in your personal name, purchased on or after 1 October 2025 from a Thai developer or a Thai owner, and within the building's foreign ownership quota. A resale bought from a foreign owner is reported not to qualify under this route. Get written confirmation before you commit.",
+  },
+  {
+    q: "Can a three-year lease qualify?",
+    a: "A three-year lease with a total value of about THB 3.06 million is described as a qualifying option, but the sources are not consistent on it and at least one states the reduced route covers freehold condominium ownership only. Do not sign a lease for this purpose until the authorised operator has confirmed in writing that your specific arrangement qualifies.",
+  },
+  {
+    q: "Can an off-plan condominium qualify?",
+    a: "Not until it is completed and registered in your name. Off-plan is where the discounts are, and it is exactly where this route stops working — a unit that completes next year does nothing for an application this year.",
+  },
+  {
+    q: "Can a foreign-owned company purchase qualify?",
+    a: "The route is reported to require ownership in the applicant's own personal name, so a unit held through a company is not expected to qualify. A company structure may still be the right answer for other reasons; it is a question for your lawyer, and the answer changes what you can apply for.",
+  },
+  {
+    q: "Is this permanent residency?",
+    a: "No. It is a permission to stay that is renewed each year while the qualifying investment is maintained, with 90-day address reporting like most long-stay permissions. It is not permanent residency, it is not citizenship, and it carries no independent right to work in Thailand.",
+  },
+  {
+    q: "Can my family join me?",
+    a: "A legally recognised spouse, unmarried children under 20 and parents over 50 are reported to be eligible, subject to the applicable conditions and to supporting documents — marriage and birth certificates, usually legalised and translated. Confirm the current position for each family member before you apply.",
+  },
+  {
+    q: "What happens if I sell my property?",
+    a: "The investment is the basis of the permission, so selling the property removes the basis for it. If you are thinking of selling, speak to your immigration lawyer before you list, not after you accept an offer.",
+  },
+  {
+    q: "Should I confirm visa eligibility before purchasing?",
+    a: "Always, and in writing. Decide which immigration route you qualify for, have it confirmed by an authorised operator or a Thai immigration lawyer, and only then choose the property that fits it. Doing it the other way round is how people end up owning a perfectly good condominium that does not do the one thing they bought it for.",
+  },
+];

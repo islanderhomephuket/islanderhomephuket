@@ -212,3 +212,74 @@ export async function updateLeadStatusAction(formData: FormData) {
   }
   redirect("/admin/leads");
 }
+
+/* ─────────────── Visa service records (internal) ─────────────── */
+
+/**
+ * Confidential. These rows never appear on a public page, so nothing here
+ * revalidates anything outside /admin.
+ *
+ * The two membership fields are read separately and stored separately: the
+ * duration is in years, the fee is in baht, and they must never be combined
+ * into one phrase like "THB 6,000 for 20 years".
+ */
+export async function saveVisaRecordAction(formData: FormData) {
+  const supabase = createAdminClient();
+  if (!supabase) redirect("/admin/visa");
+
+  const text = (k: string) => {
+    const v = String(formData.get(k) ?? "").trim();
+    return v === "" ? null : v;
+  };
+  const number = (k: string) => {
+    const v = String(formData.get(k) ?? "").trim();
+    if (v === "") return null;
+    const n = Number(v.replace(/,/g, ""));
+    return Number.isFinite(n) ? n : null;
+  };
+  const list = (k: string) =>
+    String(formData.get(k) ?? "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+  const id = String(formData.get("id") ?? "").trim();
+  const row = {
+    provider_name: text("provider_name") ?? "Unnamed provider",
+    provider_contact: text("provider_contact"),
+    membership_programme: text("membership_programme"),
+    membership_duration_years: number("membership_duration_years"),
+    membership_fee_thb: number("membership_fee_thb"),
+    visa_fee_thb: number("visa_fee_thb"),
+    government_fees_thb: number("government_fees_thb"),
+    service_fees_thb: number("service_fees_thb"),
+    processing_estimate: text("processing_estimate"),
+    required_documents: list("required_documents"),
+    applicable_property_types: list("applicable_property_types"),
+    eligibility_restrictions: text("eligibility_restrictions"),
+    last_verified_on: text("last_verified_on"),
+    internal_comments: text("internal_comments"),
+    status: (["draft", "verified", "expired"] as const).includes(
+      String(formData.get("status")) as "draft",
+    )
+      ? String(formData.get("status"))
+      : "draft",
+    updated_at: new Date().toISOString(),
+  };
+
+  if (id) await supabase.from("visa_service_records").update(row).eq("id", id);
+  else await supabase.from("visa_service_records").insert(row);
+
+  revalidatePath("/admin/visa");
+  redirect("/admin/visa");
+}
+
+export async function deleteVisaRecordAction(formData: FormData) {
+  const supabase = createAdminClient();
+  const id = String(formData.get("id") ?? "");
+  if (supabase && id) {
+    await supabase.from("visa_service_records").delete().eq("id", id);
+    revalidatePath("/admin/visa");
+  }
+  redirect("/admin/visa");
+}

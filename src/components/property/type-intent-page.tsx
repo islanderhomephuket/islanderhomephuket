@@ -12,6 +12,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PropertyGrid } from "@/components/property/property-grid";
 import { IntentResults } from "@/components/property/intent-results";
+import { VisaGuideLink } from "@/components/property/visa-guide-link";
 import { ButtonLink } from "@/components/ui/button";
 import { AREAS, type AreaInfo } from "@/lib/constants";
 import { getProperties, stripToCardFields } from "@/lib/data";
@@ -201,6 +202,7 @@ export async function TypeIntentPage({
             )}
           </p>
           <p className="mt-3 max-w-2xl text-sm text-paper/55">{type.blurb}</p>
+          {intent === "buy" && <VisaGuideLink />}
         </Container>
       </section>
 

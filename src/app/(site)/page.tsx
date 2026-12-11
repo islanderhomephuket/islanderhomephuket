@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Hero, type HeroSlide } from "@/components/home/hero";
 import { BrowseLinks } from "@/components/home/browse-links";
 import { PhuketGuidePreview } from "@/components/home/phuket-guide-preview";
+import { VisaGuideBand } from "@/components/home/visa-guide-band";
 import { CtaBand } from "@/components/home/cta-band";
 import { CategoryCards } from "@/components/home/category-cards";
 import { CantFindBand } from "@/components/property/cant-find-band";
@@ -248,6 +249,11 @@ export default async function HomePage() {
         </Container>
       </section>
       <BrowseLinks />
+
+      {/* The question every foreign buyer arrives with, after the listings
+          and before the three editorial notes — where the page stops selling
+          and starts explaining. */}
+      <VisaGuideBand />
 
       <PhuketGuidePreview />
 

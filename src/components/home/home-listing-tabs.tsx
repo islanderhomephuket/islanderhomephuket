@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { PropertyGrid } from "@/components/property/property-grid";
+import { VisaGuideLink } from "@/components/property/visa-guide-link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ButtonLink } from "@/components/ui/button";
 import type { Property } from "@/lib/types";
@@ -30,6 +31,8 @@ interface Tab {
   kicker: string;
   title: string;
   description: string;
+  /** Add the one-line link to the visa guide under the heading. */
+  guide?: boolean;
   /** Where "View all" goes for this tab. */
   href: string;
   viewAll: string;
@@ -78,6 +81,7 @@ export const TAB_DEFS: Record<TabId, Tab> = {
     empty: "No reduced prices on the books right now. Browse everything for sale instead.",
   },
   investment: {
+    guide: true,
     label: "Property Investment",
     shortLabel: "Investment",
     kicker: "For Sale",
@@ -102,6 +106,7 @@ export const TAB_DEFS: Record<TabId, Tab> = {
     empty: "No hotels on the market right now. Browse everything for sale instead.",
   },
   "condo-investment": {
+    guide: true,
     label: "Condo Investment",
     shortLabel: "Condos",
     kicker: "For Sale",
@@ -170,11 +175,14 @@ export function HomeListingTabs({
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <SectionHeading
-          kicker={tab.kicker}
-          title={tab.title}
-          description={tab.description}
-        />
+        <div>
+          <SectionHeading
+            kicker={tab.kicker}
+            title={tab.title}
+            description={tab.description}
+          />
+          {tab.guide && <VisaGuideLink />}
+        </div>
         <ButtonLink href={tab.href} variant="outline" className="shrink-0">
           {tab.viewAll} <ArrowRight className="h-4 w-4" />
         </ButtonLink>
