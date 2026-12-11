@@ -143,6 +143,30 @@ function applyFilters(list: Property[], f: PropertyFilters = {}): Property[] {
 
 /* ─────────────────────────── Properties ─────────────────────────── */
 
+/**
+ * One fetch of the whole book per build worker.
+ *
+ * `cache()` below dedupes within a single render, which is what it is for —
+ * but a static build renders every page on its own, so each of the ~1,300
+ * listing pages pulled all 1,055 rows again: ~3.3 MB a time, several gigabytes
+ * out of Supabase per deploy. On 11/12/2026 the database stopped answering
+ * partway through and the build died on six pages at once with `getProperties
+ * failed`, which is what that volume buys on the free plan.
+ *
+ * During `next build` the unfiltered query now runs once per worker and every
+ * page after the first reads the result. At request time nothing changes: the
+ * promise is deliberately not kept, because a Worker isolate holding a
+ * snapshot would serve yesterday's listings for as long as it stayed warm.
+ *
+ * Only the unfiltered call is served this way. A filtered one still goes to
+ * PostgREST, so no filter is reimplemented here and none can drift.
+ */
+const IS_BUILD =
+  process.env.NEXT_PHASE === "phase-production-build" ||
+  process.env.NEXT_PHASE === "phase-export";
+
+let bookPromise: Promise<Property[]> | null = null;
+
 export const getProperties = cache(
   async (filters: PropertyFilters = {}): Promise<Property[]> => {
     const supabase = createPublicClient();
@@ -194,25 +218,49 @@ export const getProperties = cache(
     // Kaew sale stock. They had working detail pages and appeared on no hub, no
     // area page and in no count on the site. Page through so the cap cannot
     // quietly hide stock again as the book grows.
-    const PAGE = 1000;
-    const rows: Property[] = [];
-    for (let from = 0; ; from += PAGE) {
-      const { data, error } = await build().range(from, from + PAGE - 1);
-      // Never answer a live query with the bundled demo catalogue. Doing so turned a
-      // database timeout into 80 fake listings that rendered, got counted, and drove
-      // the `noindex` decision on every hub page — a failure that looked like a
-      // working site. Throwing instead fails the build loudly, and at request time
-      // Next.js keeps serving the last good render and retries, which is what a
-      // transient database error should do.
-      if (error || !data) {
-        throw new Error(
-          `getProperties failed: ${error?.message ?? "no rows returned"}`,
-        );
+    const run = async (): Promise<Property[]> => {
+      const PAGE = 1000;
+      const rows: Property[] = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await build().range(from, from + PAGE - 1);
+        // Never answer a live query with the bundled demo catalogue. Doing so turned a
+        // database timeout into 80 fake listings that rendered, got counted, and drove
+        // the `noindex` decision on every hub page — a failure that looked like a
+        // working site. Throwing instead fails the build loudly, and at request time
+        // Next.js keeps serving the last good render and retries, which is what a
+        // transient database error should do.
+        if (error || !data) {
+          throw new Error(
+            `getProperties failed: ${error?.message ?? "no rows returned"}`,
+          );
+        }
+        rows.push(...(data as Property[]));
+        if (data.length < PAGE) break;
       }
-      rows.push(...(data as Property[]));
-      if (data.length < PAGE) break;
+      return rows.map(withCover);
+    };
+
+    // The whole book, fetched once for the build. On failure the promise is
+    // dropped so the next page retries, rather than every remaining page
+    // inheriting one bad fetch.
+    if (IS_BUILD && Object.keys(filters).length === 0) {
+      if (!bookPromise) {
+        bookPromise = run()
+          .then((rows) => {
+            // One line per worker in the build log. If this ever prints once
+            // per page again, the snapshot has stopped working.
+            console.log(`[properties] ${rows.length} listings fetched for this build worker`);
+            return rows;
+          })
+          .catch((err) => {
+            bookPromise = null;
+            throw err;
+          });
+      }
+      return bookPromise;
     }
-    return rows.map(withCover);
+
+    return run();
   },
 );
 
