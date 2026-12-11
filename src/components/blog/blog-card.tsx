@@ -3,10 +3,14 @@ import Image from "next/image";
 import type { BlogPost } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
-export function BlogCard({ post }: { post: BlogPost }) {
+/**
+ * `href` overrides the default /blog/<slug> for a card that is not a post —
+ * the visa guide is pinned into the journal row and lives on its own route.
+ */
+export function BlogCard({ post, href }: { post: BlogPost; href?: string }) {
   return (
     <Link
-      href={`/blog/${post.slug}`}
+      href={href ?? `/blog/${post.slug}`}
       className="hover-lift group flex flex-col overflow-hidden border border-charcoal-light bg-charcoal hover:border-gold/50"
     >
       <div className="relative aspect-[1200/630] overflow-hidden">

@@ -3,9 +3,7 @@ import { isAvailable } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import { Hero, type HeroSlide } from "@/components/home/hero";
-import { BrowseLinks } from "@/components/home/browse-links";
 import { PhuketGuidePreview } from "@/components/home/phuket-guide-preview";
-import { VisaGuideBand } from "@/components/home/visa-guide-band";
 import { CtaBand } from "@/components/home/cta-band";
 import { CategoryCards } from "@/components/home/category-cards";
 import { CantFindBand } from "@/components/property/cant-find-band";
@@ -20,6 +18,7 @@ import { formatRent, formatTHB } from "@/lib/utils";
 import type { Property } from "@/lib/types";
 import { HomeListingTabs } from "@/components/home/home-listing-tabs";
 import { isForSale } from "@/lib/newest-filters";
+import { VISA_GUIDE_CARD, VISA_GUIDE_PATH } from "@/lib/visa-guide";
 import { isTenantedNow } from "@/lib/sale-signals";
 import { isPropertyTypeMatch, PROPERTY_TYPE_PAGES } from "@/lib/property-type-pages";
 import {
@@ -248,13 +247,6 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
-      <BrowseLinks />
-
-      {/* The question every foreign buyer arrives with, after the listings
-          and before the three editorial notes — where the page stops selling
-          and starts explaining. */}
-      <VisaGuideBand />
-
       <PhuketGuidePreview />
 
       {/* Journal */}
@@ -276,8 +268,15 @@ export default async function HomePage() {
                 </Link>
               </div>
             </Reveal>
+            {/* The visa guide is pinned first: it is the question every
+                foreign buyer arrives with, and the owner asked for it here
+                rather than in a band of its own (11/12/2026). It takes one of
+                the three slots, so the row keeps its shape. */}
             <div className="mt-14 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-              {posts.slice(0, 3).map((post, i) => (
+              <Reveal className="flex h-full flex-col [&>*]:flex-1">
+                <BlogCard post={VISA_GUIDE_CARD} href={VISA_GUIDE_PATH} />
+              </Reveal>
+              {posts.slice(0, 2).map((post, i) => (
                 // The wrapper becomes the grid cell, so it has to carry the
                 // full height the cards used to stretch to on their own.
                 <Reveal
