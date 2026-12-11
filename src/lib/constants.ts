@@ -346,6 +346,8 @@ export const PROPERTY_TYPES = [
   // Commercial hotel leases (whole-building, sold by the room count rather than
   // the bedroom count). Added 2026-09-20 with the two Phuket lease listings.
   "Hotel",
+  // Shophouses / commercial buildings for sale (PAT-008 Patong, 2026-12-11).
+  "Commercial",
 ] as const;
 
 export type PropertyType = (typeof PROPERTY_TYPES)[number];
