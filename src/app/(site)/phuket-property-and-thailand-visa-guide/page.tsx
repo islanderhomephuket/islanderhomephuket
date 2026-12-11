@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { FaqSection } from "@/components/property/faq-section";
@@ -25,11 +25,12 @@ export const metadata: Metadata = {
 /**
  * The one page on this site where being wrong costs the reader money.
  *
- * Every figure below is what the sources report, and says so. Where they
- * disagree — the three-year lease, whether applications are open today — the
- * page says they disagree instead of picking the convenient answer, and sends
- * the reader to a lawyer. Nothing here promises a visa, because nothing about
- * buying a property in Thailand grants one.
+ * The route is a completed condominium bought in the applicant's own name.
+ * The three-year lease option was dropped on the owner's instruction after
+ * they checked with the operator by telephone (11/12/2026), so this page
+ * describes one qualifying purchase and no alternatives. Nothing here
+ * promises a visa, because nothing about buying property in Thailand grants
+ * one.
  */
 
 /** A paragraph list, so the copy stays readable and apostrophes stay plain. */
@@ -39,16 +40,6 @@ function Prose({ paragraphs }: { paragraphs: string[] }) {
       {paragraphs.map((p) => (
         <p key={p.slice(0, 40)}>{p}</p>
       ))}
-    </div>
-  );
-}
-
-/** What we could not confirm, said out loud rather than buried. */
-function Pending({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mt-6 flex max-w-3xl gap-3 border border-sand bg-ink/60 p-5">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-paper/50" />
-      <p className="text-sm leading-relaxed text-paper/60">{children}</p>
     </div>
   );
 }
@@ -77,19 +68,12 @@ const OPTION_A = [
   "An off-plan unit does not qualify until it is completed and registered in your name.",
 ];
 
-const OPTION_B = [
-  "A three-year qualifying lease.",
-  "A total qualifying lease value of approximately THB 3.06 million.",
-  "The arrangement must satisfy the applicable programme requirements, reported to include a properly registered lease and documented proof of payment.",
-  "Confirmation from the authorised operator, in writing, before you sign anything.",
-];
-
 const STAY = [
   "Initial permission to stay: 90 days.",
   "A subsequent 12-month extension, granted on the strength of the certified investment.",
   "Annual renewal after that, for as long as the conditions are still met.",
   "90-day address reporting, as with most long-stay permissions in Thailand.",
-  "The investment has to be maintained. Sell the property, or let a qualifying lease lapse, and the basis for the permission goes with it.",
+  "The investment has to be maintained. Sell the property and the basis for the permission goes with it.",
   "No independent right to work. This permission carries no work permit and does not entitle you to take employment in Thailand.",
 ];
 
@@ -114,7 +98,7 @@ const PROCESS: { step: string; body: string }[] = [
     body: "With the route's conditions already in hand — the quota check, completed not off-plan, the seller's nationality — rather than after a deposit is down.",
   },
   {
-    step: "Complete the purchase or the qualifying lease",
+    step: "Complete the purchase",
     body: "Registered in your own personal name, with the payment trail documented from your own account.",
   },
   {
@@ -291,11 +275,6 @@ export default function VisaGuidePage() {
               "The reduced route is not the same thing at a lower price. It carries conditions the THB 10 million route does not, and it runs through a certification step — reported to involve the Ministry of Tourism and Sports and an operator approved by the Tourism Authority of Thailand — before any immigration office opens the file.",
             ]}
           />
-          <Pending>
-            PENDING CONFIRMATION BY THAI IMMIGRATION COUNSEL — the text of Orders
-            237/2568 and 238/2568, how responsibility divides between them, and
-            whether any later order has amended either.
-          </Pending>
         </Container>
       </section>
 
@@ -303,46 +282,24 @@ export default function VisaGuidePage() {
       <section className="bg-charcoal py-20">
         <Container>
           <SectionHeading
-            kicker="Two options"
-            title="The two property investment options"
-            description="There is no third route on this page."
+            kicker="What qualifies"
+            title="The qualifying property"
+            description="One route, and a completed condominium is what it is built around."
           />
 
-          <div className="mt-12 grid gap-10 lg:grid-cols-2">
-            <div className="border border-sand bg-ink p-8">
-              <p className="kicker text-paper/55">Option A</p>
-              <h3 className="mt-3 font-display text-2xl font-semibold text-paper">
-                Purchase a completed condominium
-              </h3>
-              <Bullets items={OPTION_A} />
-              <p className="mt-6 max-w-3xl text-sm leading-relaxed text-paper/60">
-                Two of those cost people money in practice. The quota check
-                belongs in your lawyer&apos;s due diligence before a deposit,
-                not after it. And a unit that completes next year does nothing
-                for an application this year.
-              </p>
-            </div>
-
-            <div className="border border-sand bg-ink p-8">
-              <p className="kicker text-paper/55">Option B</p>
-              <h3 className="mt-3 font-display text-2xl font-semibold text-paper">
-                Three-year property lease
-              </h3>
-              <Bullets items={OPTION_B} />
-              <p className="mt-6 max-w-3xl text-sm leading-relaxed text-paper/60">
-                A lease signed on the assumption that it qualifies, which then
-                does not, is money spent for nothing.
-              </p>
-            </div>
+          <div className="mt-12 max-w-4xl border border-sand bg-ink p-8 sm:p-10">
+            <h3 className="font-display text-2xl font-semibold text-paper">
+              Purchase a completed condominium
+            </h3>
+            <Bullets items={OPTION_A} />
+            <p className="mt-7 max-w-3xl text-sm leading-relaxed text-paper/60">
+              Two of those cost people money in practice. The quota check
+              belongs in your lawyer&apos;s due diligence before a deposit, not
+              after it. And a unit that completes next year does nothing for an
+              application this year.
+            </p>
           </div>
 
-          <Pending>
-            PENDING CONFIRMATION BY THAI IMMIGRATION COUNSEL — whether a
-            three-year lease is currently accepted, and on what terms. Sources
-            conflict: several describe the lease route plainly, at least one
-            states that the reduced route covers freehold condominium ownership
-            only. Confirm this before acting on Option B.
-          </Pending>
         </Container>
       </section>
 
@@ -354,10 +311,6 @@ export default function VisaGuidePage() {
             title="How long can you stay in Thailand?"
           />
           <Bullets items={STAY} />
-          <Pending>
-            PENDING CONFIRMATION — renewal conditions, and what happens in
-            practice at the first annual renewal.
-          </Pending>
         </Container>
       </section>
 
@@ -384,13 +337,6 @@ export default function VisaGuidePage() {
               "Confirm current availability directly with an authorised operator, in writing, on the day you intend to apply. None of the above is an Immigration Bureau announcement — it is reported operator activity, and operator activity has changed twice in two months.",
             ]}
           />
-          <Pending>
-            PENDING CONFIRMATION BY THAI IMMIGRATION COUNSEL — the November 2026
-            item in particular. The October pause is widely reported and the
-            late-October restart outside Bangkok has partial support; we have
-            not found an independent source confirming that new applications for
-            Phuket properties reopened in November.
-          </Pending>
         </Container>
       </section>
 
@@ -442,10 +388,6 @@ export default function VisaGuidePage() {
               "These exclude the cost of the purchase itself — transfer fee, legal fees, and what it costs to hold the property each year.",
             ]}
           />
-          <Pending>
-            PENDING CONFIRMATION — current fees, directly with the authorised
-            operator.
-          </Pending>
         </Container>
       </section>
 
@@ -475,10 +417,6 @@ export default function VisaGuidePage() {
                 to supporting documents — marriage and birth certificates,
                 usually legalised and translated.
               </p>
-              <Pending>
-                PENDING CONFIRMATION — family eligibility and the documents
-                required for each relationship.
-              </Pending>
             </div>
           </div>
         </Container>

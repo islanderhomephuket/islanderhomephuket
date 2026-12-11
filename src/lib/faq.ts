@@ -151,9 +151,9 @@ export function faqJsonLd(faqs: Faq[]) {
  *
  * Immigration is the one subject on this site where a confident sentence can
  * cost a reader a great deal of money, so every answer here says who to
- * confirm it with, and nothing is stated as settled that the page itself
- * marks as pending. Where sources conflict — the three-year lease above all —
- * the answer says so rather than picking the convenient side.
+ * confirm it with. The route is a completed condominium in the applicant's
+ * own name; the three-year lease option was dropped on the owner's
+ * instruction (11/12/2026) and no answer here offers it.
  */
 export const VISA_FAQS: Faq[] = [
   {
@@ -167,10 +167,6 @@ export const VISA_FAQS: Faq[] = [
   {
     q: "Does a completed THB 3 million condominium qualify?",
     a: "It is reported to, provided the unit is completed, registered in your personal name, purchased on or after 1 October 2025 from a Thai developer or a Thai owner, and within the building's foreign ownership quota. A resale bought from a foreign owner is reported not to qualify under this route. Get written confirmation before you commit.",
-  },
-  {
-    q: "Can a three-year lease qualify?",
-    a: "A three-year lease with a total value of about THB 3.06 million is described as a qualifying option, but the sources are not consistent on it and at least one states the reduced route covers freehold condominium ownership only. Do not sign a lease for this purpose until the authorised operator has confirmed in writing that your specific arrangement qualifies.",
   },
   {
     q: "Can an off-plan condominium qualify?",
