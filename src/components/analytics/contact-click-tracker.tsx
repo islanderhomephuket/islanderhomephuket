@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { visitEntry } from "@/lib/visit-entry";
 
 /**
  * Counts clicks on contact buttons and labels them RENT or BUY.
@@ -11,8 +12,6 @@ import { useEffect } from "react";
  * sessionStorage for this tab only, so a click can be credited to the page a
  * search brought the visitor to.
  */
-
-const KEY = "ih_entry";
 
 function channelOf(href: string): string | null {
   if (/wa\.me|whatsapp\.com/i.test(href)) return "whatsapp";
@@ -32,39 +31,10 @@ function intentOf(path: string): "rent" | "buy" | "other" {
   return "other";
 }
 
-/** "google", "facebook", "direct", or the referring host. utm_source wins. */
-function sourceOf(): string {
-  try {
-    const utm = new URLSearchParams(location.search).get("utm_source");
-    if (utm) return utm.slice(0, 100);
-    if (!document.referrer) return "direct";
-    const host = new URL(document.referrer).hostname.replace(/^www\./, "");
-    if (host === location.hostname.replace(/^www\./, "")) return "internal";
-    const known = host.match(/(google|bing|yahoo|duckduckgo|facebook|instagram|line|chatgpt|openai|perplexity)/);
-    return known ? known[1] : host;
-  } catch {
-    return "unknown";
-  }
-}
-
-function readEntry(): { landing_path?: string; source?: string } {
-  try {
-    return JSON.parse(sessionStorage.getItem(KEY) ?? "{}");
-  } catch {
-    return {};
-  }
-}
-
 export function ContactClickTracker() {
   useEffect(() => {
     // First page of this tab's visit = the landing page.
-    try {
-      if (!sessionStorage.getItem(KEY)) {
-        sessionStorage.setItem(KEY, JSON.stringify({ landing_path: location.pathname, source: sourceOf() }));
-      }
-    } catch {
-      /* storage blocked — clicks still count, without the landing page */
-    }
+    visitEntry();
 
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
@@ -85,7 +55,7 @@ export function ContactClickTracker() {
       const placement =
         a.closest<HTMLElement>("[data-cta]")?.dataset.cta ??
         (a.closest("header") ? "header" : a.closest("footer") ? "footer" : "page");
-      const entry = readEntry();
+      const entry = visitEntry();
       const body = JSON.stringify({
         channel,
         intent: intentOf(path),
