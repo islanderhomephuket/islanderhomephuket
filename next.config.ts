@@ -35,12 +35,10 @@ const DUPLICATE_LISTINGS: [string, string][] = [
   ["luxury-pool-villa-layan-bangtao-bt01", "bangtao-pool-villa-20m"],
   ["luxury-pool-villa-marnik-cherng-talay-bt05", "cherng-talay-marnik-pool-villa-1499m"],
   ["sierra-vista-luxury-pool-villas-bangtao-bt06", "sierra-vista-pool-villa-199m"],
-  ["investment-pool-villa-pasak-laguna-bt09", "pasak-pool-villa-79m"],
   ["brand-new-smart-home-villa-rawai-rw06", "rawai-smart-home-villa-65k"],
   ["pool-villa-naiharn-rawai-rw05", "naiharn-pool-villa-155m"],
   ["modern-pool-villa-nai-harn-rawai-rw04", "rawai-modern-pool-villa-139m"],
   ["chalong-house-109m-2", "chalong-house-109m"],
-  ["cherng-talay-pool-villa-220k", "pasak3-chernglay-pool-villa-220k"],
   ["luxury-4-bed-pool-villa-thalang-th01", "thalang-super-villas-pool-villa-189m"],
   // CND-233 dropped its one-year contract and is short-stay only, so 23k in the
   // slug became wrong; the old URL is already out with clients.
@@ -52,8 +50,19 @@ const DUPLICATE_LISTINGS: [string, string][] = [
   // these two 118 sqm units apart.
   ["phuket-town-the-point-penthouse-3-bed-38k", "phuket-town-the-point-penthouse-3-bed-45k"],
   ["phuket-town-the-point-penthouse-3-bed-35k-mountain-view", "phuket-town-the-point-penthouse-3-bed-45k-mountain-view"],
-  ["phuket-town-the-point-penthouse-3-bed-35k", "phuket-town-the-point-penthouse-3-bed-45k-unit-d050"],
+  ["phuket-town-the-point-penthouse-3-bed-35k", "phuket-town-the-point-penthouse-3-bed-45k-118-sqm"],
   ["phuket-town-the-point-penthouse-3-bed-35k-furnished", "phuket-town-the-point-penthouse-3-bed-45k-furnished"],
+  // CND-236 was "-unit-d050" before it was renamed by its size.
+  ["phuket-town-the-point-penthouse-3-bed-45k-unit-d050", "phuket-town-the-point-penthouse-3-bed-45k-118-sqm"],
+];
+
+/**
+ * Old listing URLs whose surviving copy has itself been taken down. With no
+ * listing left to point at, they go to the page that shows the same kind of home.
+ */
+const RETIRED_LISTINGS: [string, string][] = [
+  ["investment-pool-villa-pasak-laguna-bt09", "/buy/bang-tao/villas"],
+  ["cherng-talay-pool-villa-220k", "/rent/bang-tao/villas"],
 ];
 
 const nextConfig: NextConfig = {
@@ -70,6 +79,11 @@ const nextConfig: NextConfig = {
       ...DUPLICATE_LISTINGS.map(([from, to]) => ({
         source: `/properties/${from}`,
         destination: `/properties/${to}`,
+        permanent: true,
+      })),
+      ...RETIRED_LISTINGS.map(([from, destination]) => ({
+        source: `/properties/${from}`,
+        destination,
         permanent: true,
       })),
     ];
