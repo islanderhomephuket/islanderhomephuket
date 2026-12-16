@@ -30,8 +30,10 @@ export const metadata: Metadata = {
  *   figures that cannot be counted.
  */
 
-// Sent by the user 2026-12-11 for the introduction: Phuket Old Town street.
-const PORTRAIT_OLD_TOWN = "/team/thanya-old-town.webp";
+// Chosen by the user 2026-12-17 for the introduction. The terrace behind her
+// is generated, not a place we have been, so nothing on the page names it —
+// the caption and the alt text say who she is and stop there.
+const PORTRAIT = "/team/thanya-rooftop.webp";
 const HERO_IMAGE =
   "https://img.islanderhomephuket.com/cherngtalay-lakefront-pool-villa-485m/2.jpg";
 const BAND_IMAGE =
@@ -187,8 +189,8 @@ export default function AboutPage() {
               <figure className="mx-auto max-w-md">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[1.4rem]">
                   <Image
-                    src={PORTRAIT_OLD_TOWN}
-                    alt="Thanawadee (Thanya) Wigg in Phuket Old Town, founder and property consultant at Islander Home Phuket"
+                    src={PORTRAIT}
+                    alt="Thanawadee (Thanya) Wigg, founder and property consultant at Islander Home Phuket"
                     fill
                     sizes="(max-width: 1024px) 100vw, 40vw"
                     className="object-cover"
