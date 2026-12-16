@@ -52,6 +52,10 @@ const DUPLICATE_LISTINGS: [string, string][] = [
   ["phuket-town-the-point-penthouse-3-bed-35k-mountain-view", "phuket-town-the-point-penthouse-3-bed-45k-mountain-view"],
   ["phuket-town-the-point-penthouse-3-bed-35k", "phuket-town-the-point-penthouse-3-bed-45k-118-sqm"],
   ["phuket-town-the-point-penthouse-3-bed-35k-furnished", "phuket-town-the-point-penthouse-3-bed-45k-furnished"],
+  // Same villa listed twice (owner confirmed 2026-12-16). The copy with real
+  // photos stays; the other one showed renders.
+  ["thalang-the-place-pool-villa-189m", "thalang-pool-villa-1899m"],
+  ["bangtao-pool-villa-249m", "bang-tao-villa-249m"],
   // CND-236 was "-unit-d050" before it was renamed by its size.
   ["phuket-town-the-point-penthouse-3-bed-45k-unit-d050", "phuket-town-the-point-penthouse-3-bed-45k-118-sqm"],
 ];
