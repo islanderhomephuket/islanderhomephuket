@@ -32,14 +32,14 @@ const orgJsonLd = {
   sameAs: [CONTACT.facebook, CONTACT.instagram],
   // Ties the business to the person behind it. The portrait, the name and this
   // job title all appear on the homepage, so the markup says only what a
-  // visitor can see — "founder" is not used anywhere on the site, so it is not
-  // claimed here either.
+  // visitor can see. "Founder" went on the homepage band and the About page on
+  // 2026-12-17, so it is claimed here too — not before.
   employee: {
     "@type": "Person",
     "@id": `${SITE.url}/#thanya-wigg`,
     name: "Thanawadee Wigg",
     alternateName: "Thanya Wigg",
-    jobTitle: "Phuket Property Consultant",
+    jobTitle: "Founder & Property Consultant",
     image: `${SITE.url}/team/thanya-wigg.webp`,
     worksFor: { "@type": "RealEstateAgent", name: SITE.name, url: SITE.url },
   },

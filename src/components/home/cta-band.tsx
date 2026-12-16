@@ -39,7 +39,7 @@ function ConsultantPortrait() {
     <figure className="mt-12 border-t border-paper/15 pt-9 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
       <Image
         src="/team/thanya-wigg.webp"
-        alt="Thanawadee (Thanya) Wigg, Phuket property consultant at Islander Home Phuket"
+        alt="Thanawadee (Thanya) Wigg, founder and property consultant at Islander Home Phuket"
         width={1086}
         height={1448}
         sizes="(max-width: 1024px) 75vw, 400px"
@@ -51,7 +51,7 @@ function ConsultantPortrait() {
         </p>
         <span className="mt-4 block h-px w-12 bg-paper/35" />
         <p className="mt-4 text-[0.64rem] font-medium uppercase tracking-[0.15em] text-paper/55">
-          Phuket Property Consultant
+          Founder & Property Consultant
         </p>
       </figcaption>
     </figure>
@@ -70,9 +70,10 @@ function ConsultantIntro() {
   return (
     <div className="mt-7 space-y-4 text-[1.0rem] leading-relaxed text-paper/75">
       <p>
-        I&apos;m Thanya, a Thai property consultant fluent in both Thai and
-        English. Having lived and worked in Phuket, I&apos;ve come to know the
-        island, its different neighbourhoods, and what makes each area unique.
+        I&apos;m Thanya, a Thai founder and property consultant, fluent in
+        both Thai and English. Having lived and worked in Phuket, I&apos;ve
+        come to know the island, its different neighbourhoods, and what makes
+        each area unique.
       </p>
       <p>
         Whether you&apos;re looking to rent, buy, invest, or find a home to
