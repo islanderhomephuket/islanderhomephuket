@@ -8,6 +8,7 @@ import { CtaBand } from "@/components/home/cta-band";
 import { CategoryCards } from "@/components/home/category-cards";
 import { CantFindBand } from "@/components/property/cant-find-band";
 import { Reels } from "@/components/home/reels";
+import { Testimonials } from "@/components/home/testimonials";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -211,6 +212,12 @@ export default async function HomePage() {
       <CantFindBand source="shortlist-home" variant="shortlist" tone="ink" />
 
       <Reels />
+
+      {/* Social proof sits directly above the enquiry band on purpose: the
+          band is the one place on the page where someone decides whether to
+          message a stranger, and these are three strangers saying it went
+          fine. */}
+      <Testimonials />
 
       <CtaBand image={CTA_PHOTO} signature />
 
