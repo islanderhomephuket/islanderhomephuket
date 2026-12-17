@@ -21,6 +21,13 @@ export const CONTACT = {
   lineId: "@islanderhome",
   facebook: "https://www.facebook.com/share/17zfFD16u2/?mibextid=wwXIfr",
   instagram: "https://www.instagram.com/islanderhomephuket",
+  /**
+   * The Google Business Profile, by its CID rather than the short link the
+   * user had — a shortener can be repointed by whoever owns it, adds a hop,
+   * and some corporate filters refuse the domain outright. This form opens
+   * the same profile and cannot be changed from outside.
+   */
+  google: "https://www.google.com/maps?cid=16379099822377314691",
   email: "islanderhomephuket@gmail.com",
 } as const;
 

@@ -2,6 +2,7 @@ import { Star } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { CONTACT } from "@/lib/constants";
 
 /**
  * Three real reviews, quoted word for word.
@@ -107,6 +108,23 @@ export function Testimonials() {
             </Reveal>
           ))}
         </div>
+        {/* Three reviews we chose ourselves prove nothing on their own. The
+            link is what makes them checkable: it opens the profile where the
+            same words sit under Google's name, not ours. No rating or count
+            is printed beside it — the profile carries two reviews today, and
+            a number that small reads as thinner than the words do. */}
+        <Reveal delay={420}>
+          <div className="mt-12 text-center">
+            <a
+              href={CONTACT.google}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center justify-center rounded-full border border-paper/30 px-8 text-sm font-semibold uppercase tracking-[0.18em] text-paper transition-colors hover:border-paper hover:bg-paper/10"
+            >
+              See all reviews on Google
+            </a>
+          </div>
+        </Reveal>
       </Container>
     </section>
   );

@@ -29,7 +29,7 @@ const orgJsonLd = {
   },
   areaServed: { "@type": "Place", name: "Phuket, Thailand" },
   openingHours: "Mo-Sa 09:00-18:00",
-  sameAs: [CONTACT.facebook, CONTACT.instagram],
+  sameAs: [CONTACT.facebook, CONTACT.instagram, CONTACT.google],
   // Ties the business to the person behind it. The portrait, the name and this
   // job title all appear on the homepage, so the markup says only what a
   // visitor can see. "Founder" went on the homepage band and the About page on
