@@ -30,10 +30,10 @@ export const metadata: Metadata = {
  *   figures that cannot be counted.
  */
 
-// Chosen by the user 2026-12-17 for the introduction. The terrace behind her
+// Chosen by the user 2026-12-17 for the introduction. The viewpoint behind her
 // is generated, not a place we have been, so nothing on the page names it —
 // the caption and the alt text say who she is and stop there.
-const PORTRAIT = "/team/thanya-rooftop.webp";
+const PORTRAIT = "/team/thanya-sunset.webp";
 const HERO_IMAGE =
   "https://img.islanderhomephuket.com/cherngtalay-lakefront-pool-villa-485m/2.jpg";
 const BAND_IMAGE =
