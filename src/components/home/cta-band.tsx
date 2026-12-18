@@ -59,27 +59,25 @@ function ConsultantPortrait() {
 }
 
 /**
- * Two paragraphs, each running the full width of the column.
+ * One paragraph. It was two, and it was the user who cut it (2026-12-18).
  *
- * Capped at a readable measure they left a hole in the middle of the band on
- * a wide screen; set in two columns they read as a split page, which the user
- * did not want either. So the lines simply run long, out to where the
- * portrait begins.
+ * The band carries a headline, an introduction, a promise and three buttons;
+ * ninety words of introduction were the part a visitor skipped. What is left
+ * is the only claim here that a competitor cannot copy — that she works with
+ * the owners directly — in place of the biography, which now lives on /about
+ * where someone who wants it will go looking.
+ *
+ * The lines still run the full width of the column out to the portrait:
+ * capped at a readable measure they left a hole in the middle of the band on
+ * a wide screen, and set in two columns they read as a split page.
  */
 function ConsultantIntro() {
   return (
-    <div className="mt-7 space-y-4 text-[1.0rem] leading-relaxed text-paper/75">
+    <div className="mt-7 text-[1.0rem] leading-relaxed text-paper/75">
       <p>
-        I&apos;m Thanya, a Thai founder and property consultant, fluent in
-        both Thai and English. Having lived and worked in Phuket, I&apos;ve
-        come to know the island, its different neighbourhoods, and what makes
-        each area unique.
-      </p>
-      <p>
-        Whether you&apos;re looking to rent, buy, invest, or find a home to
-        enjoy life in Phuket, I&apos;d love to help you find the right place. I
-        believe in making the process personal, straightforward, and as
-        stress-free as possible.
+        I&apos;m Thanya, Founder of Islander Home Phuket. I work closely with
+        local property owners to help you find a home that feels right —
+        whether you&apos;re looking to rent, buy or invest.
       </p>
     </div>
   );
@@ -99,19 +97,37 @@ export function CtaBand({
     // is let out to the full width and each block sets its own measure;
     // capped at 2xl it bunched everything against the left edge.
     <div className={signature ? "" : "max-w-2xl"}>
-      <p className="kicker text-paper/70">Let&apos;s talk</p>
+      {/* The homepage band is signed, so it is addressed from someone: the
+          portrait is right beside it and "From Thanya" makes the whole block
+          read as a note rather than a banner. It also keeps "Let's talk" from
+          sitting directly above a headline that starts with "Let's".
+
+          The headline itself changed with it. "Ready to find your Phuket
+          home?" is a question, and the honest answer from a browsing visitor
+          is "not yet"; "Let's find your place in Phuket" asks for nothing and
+          proposes the thing instead. The unsigned band on /about and on every
+          blog post is untouched. */}
+      <p className="kicker text-paper/70">
+        {signature ? "From Thanya" : <>Let&apos;s talk</>}
+      </p>
       <h2 className="display-caps mt-5 max-w-2xl text-[2rem] text-paper sm:text-[3.2rem]">
-        Ready to find your Phuket home?
+        {signature ? (
+          <>Let&apos;s find your place in Phuket</>
+        ) : (
+          <>Ready to find your Phuket home?</>
+        )}
       </h2>
       {signature ? (
         <>
           <ConsultantIntro />
           {/* The band keeps its promise, but in the voice of the person who
               makes it — "our advisors" sat badly against "I'm Thanya" two
-              lines above. */}
+              lines above. The 24 hours stay: it is the only concrete thing
+              anyone on this page is offered, and it is what turns a hesitant
+              reader into a message. */}
           <p className="mt-7 text-lg text-paper/75">
-            Tell me what you&apos;re looking for and I&apos;ll put a shortlist
-            together — usually within 24 hours.
+            Share what you have in mind and I&apos;ll come back with a
+            shortlist — usually within 24 hours.
           </p>
         </>
       ) : (
