@@ -28,6 +28,15 @@ export const CONTACT = {
    * the same profile and cannot be changed from outside.
    */
   google: "https://www.google.com/maps?cid=16379099822377314691",
+  /**
+   * Straight into the write-a-review box for the same profile. Google keys
+   * this flow on the place id (ChIJ...), not the CID the map link uses, so
+   * the two URLs look unrelated and are both correct. A signed-in visitor
+   * lands on the star picker; anyone else is asked to sign in first, which
+   * is Google's doing and cannot be skipped.
+   */
+  googleReview:
+    "https://search.google.com/local/writereview?placeid=ChIJzSEk4usvUDARg6l2HYJATuM",
   email: "islanderhomephuket@gmail.com",
 } as const;
 

@@ -48,6 +48,10 @@ const TESTIMONIALS: {
   },
 ];
 
+/** Both pills below the cards, kept in one place so they stay identical. */
+const LINK_PILL =
+  "inline-flex h-12 items-center justify-center rounded-full border border-paper/30 px-8 text-sm font-semibold uppercase tracking-[0.18em] text-paper transition-colors hover:border-paper hover:bg-paper/10";
+
 function Stars({ count }: { count: number }) {
   return (
     <div className="flex gap-1" aria-label={`${count} out of 5 stars`}>
@@ -108,20 +112,34 @@ export function Testimonials() {
             </Reveal>
           ))}
         </div>
-        {/* Three reviews we chose ourselves prove nothing on their own. The
-            link is what makes them checkable: it opens the profile where the
-            same words sit under Google's name, not ours. No rating or count
-            is printed beside it — the profile carries two reviews today, and
-            a number that small reads as thinner than the words do. */}
+        {/* Two doors out of this band, both onto the same Google profile.
+            "Read all reviews" is what makes the three cards above checkable:
+            the same words under Google's name rather than ours. "Add yours"
+            answers the kicker — a past client arriving here is the one
+            person on the page who has something to leave.
+
+            Neither is a filled button. The enquiry band sits directly below
+            and that is what a new visitor should press; a loud review button
+            here would argue with it for no gain. No rating or count is
+            printed either — the profile carries two reviews today, and a
+            number that small reads as thinner than the words do. */}
         <Reveal delay={420}>
-          <div className="mt-12 text-center">
+          <div className="mt-12 flex flex-wrap justify-center gap-4">
             <a
               href={CONTACT.google}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center justify-center rounded-full border border-paper/30 px-8 text-sm font-semibold uppercase tracking-[0.18em] text-paper transition-colors hover:border-paper hover:bg-paper/10"
+              className={LINK_PILL}
             >
-              See all reviews on Google
+              Read all reviews
+            </a>
+            <a
+              href={CONTACT.googleReview}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={LINK_PILL}
+            >
+              Add yours
             </a>
           </div>
         </Reveal>
