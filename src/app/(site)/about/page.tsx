@@ -24,8 +24,13 @@ export const metadata: Metadata = {
  * introduction with the portrait on the right.
  *
  * - Agency copy: the user's own text, word for word, in their order.
- * - Personal copy: the introduction already approved for the enquiry band
- *   (ConsultantIntro in cta-band.tsx).
+ * - Personal copy: 2026-12-18, the user's own bio merged into the first
+ *   person. She sent a third-person version ("Thanya brings...") and asked
+ *   what I thought; the facts in it were new and worth having (Khon Kaen, six
+ *   years in Australia, working directly with owners) but the voice was not —
+ *   a page titled "With a Personal Touch" should not switch to a PR bio at
+ *   the one point where the reader meets the person. The shorter enquiry-band
+ *   intro (ConsultantIntro in cta-band.tsx) is deliberately left alone.
  * - Photos: real listing photos and Thanya's real portrait. No stock, and no
  *   figures that cannot be counted.
  */
@@ -154,10 +159,18 @@ export default function AboutPage() {
               </h2>
               <div className="mt-8 space-y-5 text-lg leading-relaxed text-paper/75">
                 <p>
-                  I&apos;m Thanya, a Thai founder and property consultant,
-                  fluent in both Thai and English. Having lived and worked in
-                  Phuket, I&apos;ve come to know the island, its different
-                  neighbourhoods, and what makes each area unique.
+                  I&apos;m Thanya, a Thai founder and property consultant.
+                  Originally from Khon Kaen, I spent six years living in
+                  Australia before building my life and work here in Phuket — so
+                  I&apos;m fluent in both Thai and English, and I know the
+                  island, its different neighbourhoods, and what makes each area
+                  unique.
+                </p>
+                <p>
+                  I work directly with property owners and international
+                  clients, which means clear communication on both sides and
+                  practical support from the first viewing to the day you move
+                  in.
                 </p>
                 <p>
                   Whether you&apos;re looking to rent, buy, invest, or find a
