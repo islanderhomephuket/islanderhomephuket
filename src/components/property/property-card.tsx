@@ -75,6 +75,19 @@ export function PropertyCard({
     sig2?.priceReducedFrom && property.price && sig2.priceReducedFrom > property.price
       ? sig2.priceReducedFrom
       : null;
+  /**
+   * Freehold / Leasehold / Off-Plan, the three things a buyer wants settled
+   * before they click. They come from `lib/sale-signals` and only exist
+   * where the listing says so, so a card is never silent about tenure
+   * because we guessed wrong — it is silent because we were not told.
+   *
+   * These are facts, not selling points, so they take the same quiet dark
+   * pill as "For Sale" and leave the bright ones to Price Reduced and Sea
+   * View. A Signature cover has a headline across the photo and gets none.
+   */
+  const tenureBadges = sig
+    ? []
+    : [...(sig2?.tenure ?? []), ...(sig2?.offPlan ? ["Off-Plan"] : [])];
   const signalBadges = [
     reducedFrom ? "Price Reduced" : null,
     tenantedNow ? "Tenanted" : null,
@@ -93,7 +106,11 @@ export function PropertyCard({
           .toLowerCase()
           .includes(b.toLowerCase().replace(" listing", "")),
     )
-    .slice(0, sig ? 1 : 2);
+    // Four pills across the top of a photo is the most that still reads as
+    // information; past that it is a sticker album and the photograph —
+    // which is what actually sells the place — disappears behind it. Tenure
+    // goes first because it decides whether a buyer can own the thing at all.
+    .slice(0, sig ? 1 : Math.max(0, 3 - tenureBadges.length));
   const statusLabel =
     property.status === "reserved"
       ? "Reserved"
@@ -148,19 +165,46 @@ export function PropertyCard({
             </>
           )}
 
-          <div className="absolute left-3.5 right-36 top-3.5 flex flex-wrap gap-2">
-            {/* The Signature headline already says sale or rent, and the
-                section heading already says featured. */}
-            {!sig && <Badge tone="dark">{badgeLabel}</Badge>}
-            {!statusLabel &&
-              signalBadges.map((b) => (
-                <Badge key={b} tone={b === "New Listing" ? "gold" : "light"} className="gap-1.5">
-                  {b === "New Listing" && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  )}
-                  {b}
-                </Badge>
-              ))}
+          {/* Two rows, not one.
+              The reference pill and the heart hold the top right corner, so
+              anything sharing that line has about half the photo's width to
+              work with — at three-up on a laptop that is 136 px, and
+              "Freehold" and "Leasehold" together need more. One line each
+              down the left edge was the result, and four stacked pills bury
+              the villa. So the sale/rent pill and the marketing badges keep
+              the top line and leave room for the reference; the tenure runs
+              underneath at full width, where all three fit side by side. */}
+          <div className="absolute inset-x-3.5 top-3.5 flex flex-col items-start gap-1.5">
+            <div className="flex flex-wrap items-center gap-2 pr-[7.5rem]">
+              {/* The Signature headline already says sale or rent, and the
+                  section heading already says featured. */}
+              {!sig && <Badge tone="dark">{badgeLabel}</Badge>}
+              {!statusLabel &&
+                signalBadges.map((b) => (
+                  <Badge key={b} tone={b === "New Listing" ? "gold" : "light"} className="gap-1.5">
+                    {b === "New Listing" && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    )}
+                    {b}
+                  </Badge>
+                ))}
+            </div>
+            {!statusLabel && tenureBadges.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {tenureBadges.map((b) => (
+                  // Smaller than the pills above: these answer a question a
+                  // buyer has rather than make a claim, and at full size
+                  // three of them are a second headline across the photo.
+                  <Badge
+                    key={b}
+                    tone="dark"
+                    className="px-2 py-[0.15rem] text-[0.56rem] tracking-[0.1em]"
+                  >
+                    {b}
+                  </Badge>
+                ))}
+              </div>
+            )}
           </div>
           {property.reference && (
             <span className="absolute right-14 top-3.5 rounded-full border border-paper/20 bg-black/55 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-paper backdrop-blur-md">

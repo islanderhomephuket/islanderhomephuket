@@ -30,7 +30,66 @@ export interface SaleSignals {
   monthlyIncome?: number;
   /** monthlyIncome × 12 ÷ asking price, as a percentage. Only when both are sound. */
   grossYield?: number;
+  /**
+   * How the place can be owned, in the words the listing uses, ready to print.
+   * A villa whose copy reads "Leasehold land, freehold building" gets both,
+   * the way the owner wrote it. Empty where the copy does not say — see
+   * `parseTenure`.
+   */
+  tenure?: string[];
+  /** Sold before it is finished. */
+  offPlan?: boolean;
 }
+
+/**
+ * Ownership, and only where the listing states it.
+ *
+ * This is the one thing on a sale card that is a legal fact about someone
+ * else's property, so nothing here is inferred. We do not read freehold out
+ * of "Chanote", or leasehold out of a villa being sold to a foreigner, even
+ * though either guess would be right most of the time: a card that tells a
+ * buyer the wrong tenure costs them a lawyer to find out. Roughly a fifth of
+ * the sale listings say, and those are the ones that get a badge.
+ *
+ * Thai and foreign freehold are kept apart on purpose. They are not the same
+ * offer — a foreign buyer reading a bare "FREEHOLD" on a villa that is Thai
+ * freehold only has been told the opposite of what is true for them — and
+ * where our copy makes the distinction the badge keeps it.
+ *
+ * Both halves can be true at once and often are: new condo projects sell
+ * foreign-quota units freehold and the rest leasehold, and a villa is
+ * regularly a freehold building on leased land.
+ */
+function parseTenure(text: string): string[] {
+  const out: string[] = [];
+  // "no freehold available", "not freehold" — rare, but the badge is the
+  // exact opposite of the sentence, so it is worth the guard.
+  const freehold = /(?<!no )(?<!not )freehold/.test(text);
+  if (freehold) {
+    const foreign = /foreign(?:er)?[- ]?(?:quota\s*)?freehold|freehold (?:in )?foreign (?:quota|name)/.test(text);
+    const thai = /thai[- ]freehold|freehold (?:in )?thai (?:name|quota)/.test(text);
+    // Both named ("Thai freehold for locals, foreign quota available") is
+    // just freehold: the card has no room to explain who gets which.
+    if (foreign && !thai) out.push("Foreign Freehold");
+    else if (thai && !foreign) out.push("Thai Freehold");
+    else out.push("Freehold");
+  }
+  if (/leasehold|30[-\s]?years? lease|30\s*\+\s*30/.test(text)) out.push("Leasehold");
+  return out;
+}
+
+/**
+ * Still being built.
+ *
+ * Deliberately narrow. "Under construction" catches a finished hotel with
+ * thirty-eight more keys going up next door, and "handover" catches a
+ * completed villa whose seller is fixing the snagging — both are listings a
+ * buyer can move into, and an OFF-PLAN badge on either is a lie about when
+ * they get the keys. So: the words off-plan, or a completion date, or a
+ * sentence about buying before completion.
+ */
+const OFF_PLAN =
+  /off[- ]?plan\b|\bconstruction (?:from|starts?|begins?|due|to start)|(?:due for|before|on) completion\b|completion\s*:?\s*(?:in\s+)?(?:q[1-4]\b|\d{4}|january|february|march|april|may|june|july|august|september|october|november|december)|completing (?:in|q[1-4])/;
 
 const MONTHS = [
   "january",
@@ -176,6 +235,11 @@ export function saleSignals(p: Property): SaleSignals | undefined {
 
   if (/sea[- ]?view|ocean view|seaview/.test(text) && !/no sea.?view/.test(text))
     out.seaView = true;
+
+  const tenure = parseTenure(text);
+  if (tenure.length) out.tenure = tenure;
+
+  if (OFF_PLAN.test(text)) out.offPlan = true;
 
   const income = parseMonthlyIncome(text);
   if (income) {
