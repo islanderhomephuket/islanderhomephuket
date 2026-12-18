@@ -53,7 +53,7 @@ const COVERS: Record<string, SignatureCover> = {
     // Its own cover is the pool with the villa behind it - nothing better in
     // the other 24, which are mostly empty rooms.
     headline: "4-Bed\nPool Villa",
-    sub: "Nai Villas, Chalong",
+    sub: "Brand New, Chalong",
   },
   "cherng-talay-marnik-pool-villa-1499m": {
     // Photo 6, the pool between the two wings. Photo 1 is the street elevation.
