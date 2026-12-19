@@ -479,7 +479,7 @@ export default async function PropertyDetailPage({
                 <p className="mt-2 text-sm text-paper/60">
                   {askBuyer
                     ? "Ownership, the costs on top of the price, a viewing — answer below and the first reply covers all of it."
-                    : "Speak with an Islander Home advisor — viewings arranged at your convenience."}
+                    : "Availability, the lease terms, a viewing — answer below and the first reply covers all of it."}
                 </p>
 
                 {/* In the way of the WhatsApp button on purpose. */}

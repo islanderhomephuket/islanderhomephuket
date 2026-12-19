@@ -238,9 +238,16 @@ export function ContactForm({
     <div className="flex flex-col gap-5">
       {rows.length > 0 && (
         <div className="flex flex-col gap-5">
-          <p className="text-sm leading-relaxed text-paper/65">
-            Answer these and the first reply can be the useful one.
-          </p>
+          {/*
+            Only where nothing else has already said it. On a listing the
+            panel's own subtitle invites the visitor to answer, and the two
+            lines sat one above the other saying the same thing.
+          */}
+          {!listing && (
+            <p className="text-sm leading-relaxed text-paper/65">
+              Answer these and the first reply can be the useful one.
+            </p>
+          )}
           {rows.map((row) => (
             <div key={row.id}>
               <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-paper/60">
