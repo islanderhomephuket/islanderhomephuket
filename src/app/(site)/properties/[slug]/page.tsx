@@ -150,8 +150,11 @@ export default async function PropertyDetailPage({
   };
   const askBuyer =
     property.listing_type === "sale" && property.status === "available";
-  // Shown twice: in the enquiry panel, and under the specs on phones, where the
-  // panel sits below the map and most buyers never reach it.
+  // One place only: the enquiry panel. It was also printed under the specs on
+  // phones, to reach the buyer who never scrolls as far as the panel, and the
+  // result was the same three questions twice on one screen's scroll. The
+  // panel being too far down is a layout problem and wants a layout answer,
+  // not a second copy.
   const buyerQuestions = askBuyer && (
     <ul data-cta="listing" className="mt-4 grid gap-2">
       {BUYER_QUESTIONS.map((q) => (
@@ -379,14 +382,6 @@ export default async function PropertyDetailPage({
                 })}
               </div>
 
-              {askBuyer && (
-                <div id="buyer-questions" className="mt-8 lg:hidden">
-                  <p className="text-sm text-paper/70">
-                    Thinking of buying? Tap a question to ask us on WhatsApp.
-                  </p>
-                  {buyerQuestions}
-                </div>
-              )}
 
               {/* Description */}
               <div className="mt-12">
