@@ -35,6 +35,8 @@ import { cn } from "@/lib/utils";
 
 const WHEN = ["This month", "Next month", "In 2-3 months", "Flexible"];
 const TERM = ["1 year or more", "6-11 months", "1-5 months", "I want to buy"];
+/** The one answer that needs saying out loud what our stock actually is. */
+const SHORT_TERM = TERM[2];
 const WHO = ["1-2 adults", "Family with kids", "Bringing a pet"];
 
 /** What the form promises under the button. Keep it true or take it down. */
@@ -253,12 +255,27 @@ export function ContactForm({
             value={when}
             onChange={setWhen}
           />
-          <ChipRow
-            question="How long?"
-            options={TERM}
-            value={term}
-            onChange={setTerm}
-          />
+          <div>
+            <ChipRow
+              question="How long?"
+              options={TERM}
+              value={term}
+              onChange={setTerm}
+            />
+            {/*
+              Nearly everything on the book is let by the year. Saying so here,
+              to the one visitor it concerns, is kinder than the silence that
+              follows a short-stay enquiry we cannot fill — and it keeps the
+              24-hour promise honest for everyone else.
+            */}
+            {term === SHORT_TERM && (
+              <p className="mt-2.5 text-xs leading-relaxed text-paper/55">
+                Most of our homes are let on a one-year lease. For a short stay
+                we write back only when something is genuinely free, so no
+                reply means we have nothing for those dates.
+              </p>
+            )}
+          </div>
           <ChipRow
             question="Who is coming?"
             options={WHO}

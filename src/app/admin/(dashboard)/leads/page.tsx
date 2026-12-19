@@ -2,10 +2,27 @@ import { Mail, Phone, Inbox } from "lucide-react";
 import { getLeads } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 import { updateLeadStatusAction } from "@/app/admin/actions";
+import { triageLead } from "@/lib/lead-triage";
 
 export const dynamic = "force-dynamic";
 
+// The four the database allows: leads.status carries a CHECK constraint and
+// the app cannot run DDL, so a fifth value is rejected at write time. What
+// an enquiry IS — agent, directory, owner — is read off the message by
+// triageLead and shown as its own badge, which needs no column at all.
 const STATUSES = ["new", "contacted", "qualified", "closed"] as const;
+
+const triageBadge: Record<string, string> = {
+  agent: "bg-red-50 text-red-700 border-red-200",
+  spam: "bg-zinc-100 text-zinc-500 border-zinc-200",
+  owner: "bg-violet-50 text-violet-700 border-violet-200",
+};
+
+const triageLabel: Record<string, string> = {
+  agent: "Agent",
+  spam: "Spam",
+  owner: "Owner offering",
+};
 
 const statusColor: Record<string, string> = {
   new: "bg-blue-50 text-blue-700 border-blue-200",
@@ -34,7 +51,9 @@ export default async function AdminLeadsPage() {
         </div>
       ) : (
         <div className="mt-8 space-y-4">
-          {leads.map((lead) => (
+          {leads.map((lead) => {
+            const triage = triageLead(lead.message);
+            return (
             <article key={lead.id} className="border border-sand bg-paper p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -43,10 +62,20 @@ export default async function AdminLeadsPage() {
                       {lead.name}
                     </h2>
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.1em] capitalize ${statusColor[lead.status]}`}
+                      className={`rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.1em] capitalize ${
+                        statusColor[lead.status] ?? statusColor.closed
+                      }`}
                     >
                       {lead.status}
                     </span>
+                    {triage.kind !== "customer" && (
+                      <span
+                        title={triage.reason}
+                        className={`rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.1em] ${triageBadge[triage.kind]}`}
+                      >
+                        {triageLabel[triage.kind]}
+                      </span>
+                    )}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink/60">
                     {/* Phone-only leads store an empty email; an empty
@@ -113,7 +142,8 @@ export default async function AdminLeadsPage() {
                 </button>
               </form>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

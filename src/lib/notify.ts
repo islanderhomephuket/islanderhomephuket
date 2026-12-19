@@ -11,6 +11,8 @@
  * token to issue and no chat to set up.
  */
 
+import { triageLead, triageHeading } from "@/lib/lead-triage";
+
 const API = "https://api.telegram.org";
 
 /**
@@ -50,11 +52,20 @@ export type LeadAlert = {
 };
 
 function render(lead: LeadAlert): string {
+  // A flagged enquiry says so on its first line, so an agent or a directory
+  // pitch can be skipped from the lock screen without opening anything. It
+  // overrides the caller’s own heading: what kind of enquiry this is matters
+  // more on the phone than which form it arrived through.
+  const { kind, reason } = triageLead(lead.message);
+  const flagged = triageHeading(kind);
+
   const lines = [
-    lead.heading || "🔔 <b>ลูกค้าใหม่จากเว็บ</b>",
+    flagged || lead.heading || "🔔 <b>ลูกค้าใหม่จากเว็บ</b>",
     "",
     `<b>ชื่อ:</b> ${esc(lead.name)}`,
   ];
+
+  if (flagged && reason) lines.push(`<i>${esc(reason)}</i>`);
 
   lines.push(
     lead.property_title
