@@ -28,12 +28,7 @@ import { PropertyGrid } from "@/components/property/property-grid";
 import { ContactForm } from "@/components/forms/contact-form";
 import { MobileEnquiryBar } from "@/components/property/mobile-enquiry-bar";
 import { PropertyViewTracker } from "@/components/analytics/property-view-tracker";
-import {
-  BUYER_QUESTIONS,
-  buyerQuestionMessage,
-  enquiryMessage,
-} from "@/lib/enquiry";
-import { WhatsAppIcon } from "@/components/brand/contact-icons";
+import { enquiryMessage } from "@/lib/enquiry";
 import { getArea, whatsappLink, SITE } from "@/lib/constants";
 import {
   getPropertyBySlug,
@@ -150,28 +145,12 @@ export default async function PropertyDetailPage({
   };
   const askBuyer =
     property.listing_type === "sale" && property.status === "available";
-  // One place only: the enquiry panel. It was also printed under the specs on
-  // phones, to reach the buyer who never scrolls as far as the panel, and the
-  // result was the same three questions twice on one screen's scroll. The
-  // panel being too far down is a layout problem and wants a layout answer,
-  // not a second copy.
-  const buyerQuestions = askBuyer && (
-    <ul data-cta="listing" className="mt-4 grid gap-2">
-      {BUYER_QUESTIONS.map((q) => (
-        <li key={q.label}>
-          <a
-            href={whatsappLink(buyerQuestionMessage(enquiryListing, q.ask))}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-11 items-center justify-between gap-3 border border-sand px-4 py-2.5 text-sm text-paper transition-colors hover:border-paper/50"
-          >
-            {q.label}
-            <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
+  // There were three tap-to-send questions here — freehold or leasehold,
+  // total buying costs, when can I view it. Each opened WhatsApp with that
+  // one question and nothing about the person asking it, which is the same
+  // empty chat the panel was rebuilt to stop sending. They are gone: the
+  // buyer answers the panel's questions, and the first reply can then cover
+  // ownership, costs and a viewing in one message.
   const headerMsg = enquiryMessage(enquiryListing, "general", "header button");
   const barGeneralMsg = enquiryMessage(enquiryListing, "general", "mobile bar");
   const barViewingMsg = enquiryMessage(enquiryListing, "viewing", "mobile bar");
@@ -499,10 +478,9 @@ export default async function PropertyDetailPage({
                 </h3>
                 <p className="mt-2 text-sm text-paper/60">
                   {askBuyer
-                    ? "Ask about ownership, the costs on top of the price, or a viewing. Tap a question to send it on WhatsApp."
+                    ? "Ownership, the costs on top of the price, a viewing — answer below and the first reply covers all of it."
                     : "Speak with an Islander Home advisor — viewings arranged at your convenience."}
                 </p>
-                {buyerQuestions}
 
                 {/* In the way of the WhatsApp button on purpose. */}
                 {term && (

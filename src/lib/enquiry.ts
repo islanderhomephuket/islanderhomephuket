@@ -20,21 +20,10 @@ export interface EnquiryListing {
   sale?: boolean;
 }
 
-/** One-tap questions on a sale listing, the ones a buyer has to settle first. */
-export const BUYER_QUESTIONS = [
-  { label: "Freehold or leasehold?", ask: "Is it freehold or leasehold, and can a foreigner buy it?" },
-  { label: "Total buying costs?", ask: "What are the transfer costs, taxes and yearly fees on top of the price?" },
-  { label: "When can I view it?", ask: "I would like to view it. My preferred date is: " },
-] as const;
-
-export function buyerQuestionMessage(l: EnquiryListing, ask: string): string {
-  return [
-    `Hello, I am interested in buying Property ID: ${l.ref} — ${l.title} (${l.price}).`,
-    l.url,
-    ask,
-    "(Sent from islanderhomephuket.com, buyer question)",
-  ].join("\n");
-}
+// BUYER_QUESTIONS lived here: three one-tap questions that opened WhatsApp
+// carrying the question and nothing about the person asking it. The owner
+// would rather the buyer answered the panel's questions first, so the reply
+// can settle ownership, costs and a viewing in one message instead of three.
 
 const TYPE_LABEL: Record<EnquiryType, string> = {
   general: "General enquiry",
