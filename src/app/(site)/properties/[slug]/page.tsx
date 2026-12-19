@@ -20,13 +20,21 @@ import { SaveButton } from "@/components/property/save-button";
 import { ListingProse } from "@/components/property/listing-prose";
 import { parseRentalTerm, rentalTermSentence } from "@/lib/rental-term";
 import { MapEmbed } from "@/components/property/map-embed";
+import {
+  getProjectLocation,
+  nearbyLandmarks,
+} from "@/lib/project-locations";
 import { PropertyGrid } from "@/components/property/property-grid";
 import { ContactForm } from "@/components/forms/contact-form";
 import { MobileEnquiryBar } from "@/components/property/mobile-enquiry-bar";
 import { PropertyViewTracker } from "@/components/analytics/property-view-tracker";
-import { enquiryMessage } from "@/lib/enquiry";
-import { WhatsAppIcon, LineIcon } from "@/components/brand/contact-icons";
-import { CONTACT, getArea, whatsappLink, SITE } from "@/lib/constants";
+import {
+  BUYER_QUESTIONS,
+  buyerQuestionMessage,
+  enquiryMessage,
+} from "@/lib/enquiry";
+import { WhatsAppIcon } from "@/components/brand/contact-icons";
+import { getArea, whatsappLink, SITE } from "@/lib/constants";
 import {
   getPropertyBySlug,
   getRelatedProperties,
@@ -108,6 +116,7 @@ export default async function PropertyDetailPage({
   if (!property) notFound();
 
   const area = getArea(property.area_slug);
+  const projectLocation = getProjectLocation(property);
   const related = await getRelatedProperties(property);
   const isBoth = property.listing_type === "both";
   const isRent = property.listing_type === "rent";
@@ -137,8 +146,29 @@ export default async function PropertyDetailPage({
     price: isBoth ? `${saleStr} or ${rentStr}` : price,
     url: `${SITE.url}/properties/${property.slug}`,
     term: term?.label ?? null,
+    sale: property.listing_type === "sale",
   };
-  const enquiryMsg = enquiryMessage(enquiryListing, "general", "enquiry panel");
+  const askBuyer =
+    property.listing_type === "sale" && property.status === "available";
+  // Shown twice: in the enquiry panel, and under the specs on phones, where the
+  // panel sits below the map and most buyers never reach it.
+  const buyerQuestions = askBuyer && (
+    <ul data-cta="listing" className="mt-4 grid gap-2">
+      {BUYER_QUESTIONS.map((q) => (
+        <li key={q.label}>
+          <a
+            href={whatsappLink(buyerQuestionMessage(enquiryListing, q.ask))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 items-center justify-between gap-3 border border-sand px-4 py-2.5 text-sm text-paper transition-colors hover:border-paper/50"
+          >
+            {q.label}
+            <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
   const headerMsg = enquiryMessage(enquiryListing, "general", "header button");
   const barGeneralMsg = enquiryMessage(enquiryListing, "general", "mobile bar");
   const barViewingMsg = enquiryMessage(enquiryListing, "viewing", "mobile bar");
@@ -257,7 +287,9 @@ export default async function PropertyDetailPage({
               <p className="mt-2 text-paper/70">{searchPhrase}</p>
               <p className="mt-3 inline-flex items-center gap-2 text-paper/70">
                 <MapPin className="h-4 w-4 text-gold" />
-                {property.address ?? area?.name ?? "Phuket, Thailand"}
+                {projectLocation
+                  ? `${projectLocation.areaLabel} · ${projectLocation.sublabel}`
+                  : (property.address ?? area?.name ?? "Phuket, Thailand")}
               </p>
             </div>
             <div className="text-right">
@@ -347,6 +379,15 @@ export default async function PropertyDetailPage({
                 })}
               </div>
 
+              {askBuyer && (
+                <div id="buyer-questions" className="mt-8 lg:hidden">
+                  <p className="text-sm text-paper/70">
+                    Thinking of buying? Tap a question to ask us on WhatsApp.
+                  </p>
+                  {buyerQuestions}
+                </div>
+              )}
+
               {/* Description */}
               <div className="mt-12">
                 <SectionHeading
@@ -378,15 +419,45 @@ export default async function PropertyDetailPage({
 
               {/* Map */}
               <div className="mt-12">
-                <SectionHeading kicker="Location" title={area?.name ?? "Phuket"} />
+                <SectionHeading
+                  kicker="Location"
+                  title={projectLocation?.areaLabel ?? area?.name ?? "Phuket"}
+                  description={projectLocation?.sublabel}
+                />
                 <div className="mt-6 h-[26rem] overflow-hidden border border-sand">
                   <MapEmbed
-                    query={!property.latitude ? area?.mapQuery : undefined}
-                    lat={property.latitude}
-                    lng={property.longitude}
+                    query={
+                      projectLocation || property.latitude ? undefined : area?.mapQuery
+                    }
+                    lat={projectLocation?.coords.lat ?? property.latitude}
+                    lng={projectLocation?.coords.lng ?? property.longitude}
+                    zoom={projectLocation ? 16 : 13}
                     title={`${property.title} location`}
                   />
                 </div>
+                {projectLocation && (
+                  <div className="mt-6 border border-sand bg-ink/40 px-5 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-paper/50">
+                      {projectLocation.name} — what&rsquo;s nearby
+                    </p>
+                    <ul className="mt-3 space-y-2">
+                      {nearbyLandmarks(projectLocation).map((l) => (
+                        <li
+                          key={l.name}
+                          className="flex items-baseline justify-between gap-4 text-sm"
+                        >
+                          <span className="text-paper/80">{l.name}</span>
+                          <span className="shrink-0 tabular-nums text-paper/55">
+                            {l.distance}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-xs text-paper/40">
+                      Straight-line distances from the building.
+                    </p>
+                  </div>
+                )}
                 {area && (
                   <p className="mt-6 text-sm text-paper/70">
                     See every{" "}
@@ -429,12 +500,14 @@ export default async function PropertyDetailPage({
                 )}
 
                 <h3 className="mt-5 font-display text-2xl font-semibold text-paper">
-                  Enquire about this property
+                  {askBuyer ? "Thinking of buying this home?" : "Enquire about this property"}
                 </h3>
                 <p className="mt-2 text-sm text-paper/60">
-                  Speak with an Islander Home advisor — viewings arranged at your
-                  convenience.
+                  {askBuyer
+                    ? "Ask about ownership, the costs on top of the price, or a viewing. Tap a question to send it on WhatsApp."
+                    : "Speak with an Islander Home advisor — viewings arranged at your convenience."}
                 </p>
+                {buyerQuestions}
 
                 {/* In the way of the WhatsApp button on purpose. */}
                 {term && (
@@ -444,32 +517,19 @@ export default async function PropertyDetailPage({
                   </p>
                 )}
 
-                <div data-cta="listing" className="mt-5 grid grid-cols-2 gap-3">
-                  <a
-                    href={whatsappLink(enquiryMsg)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-12 items-center justify-center gap-2 bg-[#25D366] text-xs font-semibold uppercase tracking-[0.14em] text-white"
-                  >
-                    <WhatsAppIcon className="h-4 w-4" /> WhatsApp
-                  </a>
-                  <a
-                    href={CONTACT.line}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-12 items-center justify-center gap-2 bg-[#06C755] text-xs font-semibold uppercase tracking-[0.14em] text-white"
-                  >
-                    <LineIcon className="h-4 w-4" /> LINE
-                  </a>
-                </div>
-
-                <div className="mt-5 border-t border-sand pt-5">
+                {/* WhatsApp and LINE now live inside the panel, BELOW the
+                    questions: the chat they open carries whatever has been
+                    answered, instead of a paragraph that says only that
+                    someone clicked. */}
+                <div className="mt-5">
                   <ContactForm
                     propertyId={property.id}
                     propertyTitle={property.title}
                     propertyReference={property.reference ?? property.slug}
                     source="property-detail"
                     compact
+                    sale={!isRent}
+                    listing={enquiryListing}
                   />
                 </div>
               </div>

@@ -2,44 +2,84 @@
 
 import { useState } from "react";
 import { Loader2, CheckCircle2, Send } from "lucide-react";
-import { whatsappLink } from "@/lib/constants";
-import { WhatsAppIcon } from "@/components/brand/contact-icons";
+import { CONTACT, whatsappLink } from "@/lib/constants";
+import { enquiryMessage, type EnquiryListing } from "@/lib/enquiry";
+import { WhatsAppIcon, LineIcon } from "@/components/brand/contact-icons";
 import { trackEvent } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
 /**
- * The enquiry form, on a property page and on /contact.
+ * The enquiry panel: a few questions, then a way to send them.
  *
- * Three things were learned from the first 42 leads and are built in here.
+ * Everything here comes from reading the first 42 leads.
  *
  * The message box used to open with a finished sentence — "I'm interested in
  * X. Please send me more details." — and 25 of the 42 sent exactly that and
- * nothing else. A complete sentence reads as "already written for you", so
- * the visitor pressed send and we learned nothing: not when they wanted it,
- * not for how long, not how many of them there were. Every one of those had
- * to be asked back, and the asking back is where a renter goes elsewhere.
- * The sentence is gone. In its place are three questions that are answered
- * by tapping, because on a phone every question that needs typing is a
- * question that gets skipped.
+ * nothing else. The WhatsApp button had the same fault from the other side:
+ * it opened a chat already carrying a polite paragraph that told us only what
+ * the click had told us. Both are gone. The questions come first and the
+ * buttons come after them, so whichever way the visitor leaves, they leave
+ * with their answers attached.
  *
- * Contact details were three fields — name, phone, email — and people filled
- * all three out of habit. It asks for one way to reply now: WhatsApp, which
- * is the channel that is actually watched, and 35 of the 42 left a number
- * for it anyway. Email is still there, one tap away, so that nobody who
- * doesn't use WhatsApp is shut out.
- *
- * And the thank-you screen said an advisor would be in touch "shortly":
- * four visitors sent the same enquiry again, 72 seconds to 3 hours later.
- * Not a double click — they could not tell whether it had gone through.
+ * A buyer and a renter are not asked the same things. A renter is asked when,
+ * how long and who is coming; a buyer is asked what the house is for, how it
+ * is being paid for, where they are, which ownership they want and what they
+ * have to spend. Asking a buyer how long they want it — which this form did
+ * for a day — reads as though nobody checked which page they were on.
  */
 
-const WHEN = ["This month", "Next month", "In 2-3 months", "Flexible"];
-const TERM = ["1 year or more", "6-11 months", "1-5 months", "I want to buy"];
-/** The one answer that needs saying out loud what our stock actually is. */
-const SHORT_TERM = TERM[2];
-const WHO = ["1-2 adults", "Family with kids", "Bringing a pet"];
+type Row = { id: string; question: string; options: readonly string[] };
 
-/** What the form promises under the button. Keep it true or take it down. */
+const RENT_ROWS: Row[] = [
+  {
+    id: "Move in",
+    question: "When do you want it?",
+    options: ["This month", "Next month", "In 2-3 months", "Flexible"],
+  },
+  {
+    id: "Term",
+    question: "How long?",
+    options: ["1 year or more", "6-11 months", "1-5 months"],
+  },
+  {
+    id: "Who",
+    question: "Who is coming?",
+    options: ["1-2 adults", "Family with kids", "Bringing a pet"],
+  },
+];
+
+const SALE_ROWS: Row[] = [
+  {
+    id: "Buying to",
+    question: "What is it for?",
+    options: ["Live in it", "Investment", "Holiday home"],
+  },
+  {
+    id: "Paying",
+    question: "How are you paying?",
+    options: ["Cash", "Mortgage", "Not decided"],
+  },
+  {
+    id: "Based",
+    question: "Where are you now?",
+    options: ["In Phuket", "Elsewhere in Thailand", "Overseas"],
+  },
+  {
+    id: "Ownership",
+    question: "Ownership you want",
+    options: ["Freehold", "Leasehold", "Not sure"],
+  },
+  {
+    id: "Budget",
+    question: "Your budget",
+    options: ["Under 5M", "5-10M", "10-20M", "20-40M", "40M+"],
+  },
+];
+
+/** The one rental answer that needs saying out loud what our stock really is. */
+const SHORT_STAY = "1-5 months";
+
+/** What the form promises. Keep it true or take it down. */
 const REPLY_PROMISE = "Thanya replies within 24 hours.";
 
 function Chip({
@@ -68,38 +108,6 @@ function Chip({
   );
 }
 
-function ChipRow({
-  question,
-  options,
-  value,
-  onChange,
-}: {
-  question: string;
-  options: readonly string[];
-  value: string;
-  onChange: (next: string) => void;
-}) {
-  return (
-    <div>
-      <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-paper/60">
-        {question}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <Chip
-            key={o}
-            label={o}
-            selected={value === o}
-            // Tapping the chosen one again clears it: nothing here is required,
-            // and a wrong answer left in is worse than no answer.
-            onClick={() => onChange(value === o ? "" : o)}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function ContactForm({
   propertyId,
   propertyTitle,
@@ -107,6 +115,8 @@ export function ContactForm({
   source = "contact-page",
   compact = false,
   defaultMessage,
+  sale = false,
+  listing,
 }: {
   propertyId?: string;
   propertyTitle?: string;
@@ -119,18 +129,30 @@ export function ContactForm({
    * A single property does NOT use this: its reference is already stored.
    */
   defaultMessage?: string;
+  /** A property for sale asks a buyer's questions, not a renter's. */
+  sale?: boolean;
+  /** Present on a listing: renders WhatsApp and LINE, carrying the answers. */
+  listing?: EnquiryListing;
 }) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
     "idle",
   );
   const [error, setError] = useState("");
   const [useEmail, setUseEmail] = useState(false);
-  const [when, setWhen] = useState("");
-  const [term, setTerm] = useState("");
-  const [who, setWho] = useState("");
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [nudge, setNudge] = useState(false);
 
   /** The quick questions belong on a listing, not on the general contact page. */
-  const askDetails = Boolean(propertyTitle || defaultMessage);
+  const rows = propertyTitle || defaultMessage ? (sale ? SALE_ROWS : RENT_ROWS) : [];
+  const answered = rows.filter((r) => answers[r.id]);
+  const answerLine = answered.map((r) => `${r.id}: ${answers[r.id]}`).join(" · ");
+
+  function pick(id: string, value: string) {
+    // Tapping the chosen one again clears it: nothing here is required, and a
+    // wrong answer left in is worse than no answer at all.
+    setAnswers((a) => ({ ...a, [id]: a[id] === value ? "" : value }));
+    setNudge(false);
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -141,21 +163,14 @@ export function ContactForm({
     const email = (data.email ?? "").trim();
     if (phone.replace(/\D/g, "").length < 6 && !email) {
       setStatus("error");
-      setError(
-        "Please add a WhatsApp number, or an email, so we can reply to you.",
-      );
+      setError("Please add a WhatsApp number, or an email, so we can reply to you.");
       return;
     }
 
     setStatus("loading");
     setError("");
 
-    const answers = [
-      when && `Move in: ${when}`,
-      term && `Term: ${term}`,
-      who && `Who: ${who}`,
-    ].filter(Boolean);
-    const message = [answers.join(" · "), (data.message ?? "").trim()]
+    const message = [answerLine, (data.message ?? "").trim()]
       .filter(Boolean)
       .join("\n");
 
@@ -213,118 +228,175 @@ export function ContactForm({
     );
   }
 
+  const waHref = listing
+    ? whatsappLink(
+        enquiryMessage(listing, "general", "enquiry panel", answerLine || undefined),
+      )
+    : whatsappLink();
+
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-5">
-      <Field label="Full name" name="name" required placeholder="Your name" />
-
-      <div>
-        <Field
-          label="WhatsApp number"
-          name="phone"
-          type="tel"
-          placeholder="+44 7700 900000"
-        />
-        <p className="mt-1.5 text-xs text-paper/50">
-          The fastest way to reach us.{" "}
-          {!useEmail && (
-            <button
-              type="button"
-              onClick={() => setUseEmail(true)}
-              className="text-paper/70 underline underline-offset-2 hover:text-paper"
-            >
-              No WhatsApp? Use email instead
-            </button>
-          )}
-        </p>
-      </div>
-
-      {useEmail && (
-        <Field
-          label="Email"
-          name="email"
-          type="email"
-          placeholder="you@email.com"
-        />
-      )}
-
-      {askDetails && (
-        <>
-          <ChipRow
-            question="When do you want it?"
-            options={WHEN}
-            value={when}
-            onChange={setWhen}
-          />
-          <div>
-            <ChipRow
-              question="How long?"
-              options={TERM}
-              value={term}
-              onChange={setTerm}
-            />
-            {/*
-              Nearly everything on the book is let by the year. Saying so here,
-              to the one visitor it concerns, is kinder than the silence that
-              follows a short-stay enquiry we cannot fill — and it keeps the
-              24-hour promise honest for everyone else.
-            */}
-            {term === SHORT_TERM && (
-              <p className="mt-2.5 text-xs leading-relaxed text-paper/55">
-                Most of our homes are let on a one-year lease. For a short stay
-                we write back only when something is genuinely free, so no
-                reply means we have nothing for those dates.
+    <div className="flex flex-col gap-5">
+      {rows.length > 0 && (
+        <div className="flex flex-col gap-5">
+          <p className="text-sm leading-relaxed text-paper/65">
+            Answer these and the first reply can be the useful one.
+          </p>
+          {rows.map((row) => (
+            <div key={row.id}>
+              <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-paper/60">
+                {row.question}
               </p>
-            )}
-          </div>
-          <ChipRow
-            question="Who is coming?"
-            options={WHO}
-            value={who}
-            onChange={setWho}
-          />
-        </>
+              <div className="flex flex-wrap gap-2">
+                {row.options.map((o) => (
+                  <Chip
+                    key={o}
+                    label={o}
+                    selected={answers[row.id] === o}
+                    onClick={() => pick(row.id, o)}
+                  />
+                ))}
+              </div>
+              {/*
+                Nearly everything on the book is let by the year. Saying so to
+                the one visitor it concerns is kinder than the silence that
+                follows a short-stay enquiry we cannot fill, and it keeps the
+                24-hour promise honest for everyone else.
+              */}
+              {!sale && row.id === "Term" && answers.Term === SHORT_STAY && (
+                <p className="mt-2.5 text-xs leading-relaxed text-paper/55">
+                  Most of our homes are let on a one-year lease. For a short
+                  stay we write back only when something is genuinely free, so
+                  no reply means we have nothing for those dates.
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
       )}
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium uppercase tracking-[0.14em] text-paper/60">
-          Anything else?{" "}
-          <span className="normal-case tracking-normal text-paper/40">
-            optional
-          </span>
-        </span>
-        <textarea
-          name="message"
-          rows={compact ? 2 : 3}
-          defaultValue={defaultMessage}
-          placeholder="Dates, a question, anything we should know"
-          className="border border-sand bg-ink px-4 py-3 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-gold"
-        />
-      </label>
-
-      {status === "error" && <p className="text-sm text-red-500">{error}</p>}
-
-      <div>
-        <button
-          type="submit"
-          disabled={status === "loading"}
-          className="inline-flex h-13 w-full items-center justify-center gap-2 bg-gold px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-gold-light disabled:opacity-60"
-        >
-          {status === "loading" ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Send className="h-4 w-4" />
+      {listing && (
+        <div>
+          <div data-cta="listing" className="grid grid-cols-2 gap-3">
+            {answered.length > 0 ? (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 items-center justify-center gap-2 bg-[#25D366] text-xs font-semibold uppercase tracking-[0.14em] text-white"
+              >
+                <WhatsAppIcon className="h-4 w-4" /> WhatsApp
+              </a>
+            ) : (
+              // Deliberately inert until something has been answered: an empty
+              // chat is the thing this panel was rebuilt to stop sending.
+              <button
+                type="button"
+                onClick={() => setNudge(true)}
+                className="inline-flex h-12 items-center justify-center gap-2 bg-[#25D366]/40 text-xs font-semibold uppercase tracking-[0.14em] text-white/70"
+              >
+                <WhatsAppIcon className="h-4 w-4" /> WhatsApp
+              </button>
+            )}
+            <a
+              href={CONTACT.line}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center justify-center gap-2 bg-[#06C755] text-xs font-semibold uppercase tracking-[0.14em] text-white"
+            >
+              <LineIcon className="h-4 w-4" /> LINE
+            </a>
+          </div>
+          {nudge && answered.length === 0 && (
+            <p className="mt-2 text-xs text-paper/70">
+              Answer at least one question above first — it saves us both a
+              round of messages.
+            </p>
           )}
-          {status === "loading" ? "Sending…" : "Send Enquiry"}
-        </button>
-        <p className="mt-2.5 text-center text-xs text-paper/55">
-          {REPLY_PROMISE}
-        </p>
-      </div>
+        </div>
+      )}
 
-      <p className="text-center text-xs text-paper/45">
-        By submitting you agree to be contacted by Islander Home Phuket.
-      </p>
-    </form>
+      <form
+        onSubmit={onSubmit}
+        className="flex flex-col gap-5 border-t border-sand pt-5"
+      >
+        {listing && (
+          <p className="-mb-1 text-xs uppercase tracking-[0.14em] text-paper/45">
+            Or leave your details
+          </p>
+        )}
+        <Field label="Full name" name="name" required placeholder="Your name" />
+
+        <div>
+          <Field
+            label="WhatsApp number"
+            name="phone"
+            type="tel"
+            placeholder="+44 7700 900000"
+          />
+          <p className="mt-1.5 text-xs text-paper/50">
+            The fastest way to reach us.{" "}
+            {!useEmail && (
+              <button
+                type="button"
+                onClick={() => setUseEmail(true)}
+                className="text-paper/70 underline underline-offset-2 hover:text-paper"
+              >
+                No WhatsApp? Use email instead
+              </button>
+            )}
+          </p>
+        </div>
+
+        {useEmail && (
+          <Field
+            label="Email"
+            name="email"
+            type="email"
+            placeholder="you@email.com"
+          />
+        )}
+
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium uppercase tracking-[0.14em] text-paper/60">
+            Anything else?{" "}
+            <span className="normal-case tracking-normal text-paper/40">
+              optional
+            </span>
+          </span>
+          <textarea
+            name="message"
+            rows={compact ? 2 : 3}
+            defaultValue={defaultMessage}
+            placeholder="Dates, a question, anything we should know"
+            className="border border-sand bg-ink px-4 py-3 text-sm text-paper outline-none placeholder:text-paper/30 focus:border-gold"
+          />
+        </label>
+
+        {status === "error" && <p className="text-sm text-red-500">{error}</p>}
+
+        <div>
+          <button
+            type="submit"
+            disabled={status === "loading"}
+            className="inline-flex h-13 w-full items-center justify-center gap-2 bg-gold px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-gold-light disabled:opacity-60"
+          >
+            {status === "loading" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
+            {status === "loading" ? "Sending…" : "Send Enquiry"}
+          </button>
+          <p className="mt-2.5 text-center text-xs text-paper/55">
+            {REPLY_PROMISE}
+          </p>
+        </div>
+
+        <p className="text-center text-xs text-paper/45">
+          By submitting you agree to be contacted by Islander Home Phuket.
+        </p>
+      </form>
+    </div>
   );
 }
 
