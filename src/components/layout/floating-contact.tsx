@@ -30,8 +30,8 @@ const channels = [
 export function FloatingContact() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  // Property pages have their own bottom bar on phones and the enquiry panel
-  // on desktop, both sending the listing's ID — see MobileEnquiryBar.
+  // Property pages have the enquiry panel, which asks its questions before
+  // it will open a chat. A floating button that skips them would undo it.
   if (pathname?.startsWith("/properties/")) return null;
 
   return (

@@ -26,7 +26,6 @@ import {
 } from "@/lib/project-locations";
 import { PropertyGrid } from "@/components/property/property-grid";
 import { ContactForm } from "@/components/forms/contact-form";
-import { MobileEnquiryBar } from "@/components/property/mobile-enquiry-bar";
 import { PropertyViewTracker } from "@/components/analytics/property-view-tracker";
 import { enquiryMessage } from "@/lib/enquiry";
 import { getArea, whatsappLink, SITE } from "@/lib/constants";
@@ -152,8 +151,12 @@ export default async function PropertyDetailPage({
   // buyer answers the panel's questions, and the first reply can then cover
   // ownership, costs and a viewing in one message.
   const headerMsg = enquiryMessage(enquiryListing, "general", "header button");
-  const barGeneralMsg = enquiryMessage(enquiryListing, "general", "mobile bar");
-  const barViewingMsg = enquiryMessage(enquiryListing, "viewing", "mobile bar");
+  // A fixed bar used to sit across the bottom of every listing on a phone —
+  // WhatsApp, LINE, Viewing. All three opened a chat that carried the listing
+  // and nothing about the person, which is the empty chat the enquiry panel
+  // was rebuilt this week to stop sending, and being pinned to the screen it
+  // was the easiest way to send one. Removed at the owner's request: she
+  // would rather have fewer enquiries that arrive complete.
   const updatedLabel = formatDateShort(property.updated_at || property.created_at);
 
   const specs = [
@@ -525,10 +528,6 @@ export default async function PropertyDetailPage({
           </Container>
         </section>
       )}
-      <MobileEnquiryBar
-        generalMessage={barGeneralMsg}
-        viewingMessage={barViewingMsg}
-      />
     </article>
   );
 }
