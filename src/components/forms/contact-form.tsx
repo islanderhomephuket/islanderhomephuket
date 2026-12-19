@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 /**
  * The enquiry form, on a property page and on /contact.
  *
- * Two things were learned from the first 42 leads and are built in here.
+ * Three things were learned from the first 42 leads and are built in here.
  *
  * The message box used to open with a finished sentence — "I'm interested in
  * X. Please send me more details." — and 25 of the 42 sent exactly that and
@@ -22,23 +22,23 @@ import { cn } from "@/lib/utils";
  * by tapping, because on a phone every question that needs typing is a
  * question that gets skipped.
  *
- * The other is contact details. The form asked for name, phone and email and
- * people filled all three out of habit; the visitor should say how they want
- * to be answered instead, and then give only that. WhatsApp is marked as the
- * quickest because it is — it is the channel that is actually watched.
+ * Contact details were three fields — name, phone, email — and people filled
+ * all three out of habit. It asks for one way to reply now: WhatsApp, which
+ * is the channel that is actually watched, and 35 of the 42 left a number
+ * for it anyway. Email is still there, one tap away, so that nobody who
+ * doesn't use WhatsApp is shut out.
+ *
+ * And the thank-you screen said an advisor would be in touch "shortly":
+ * four visitors sent the same enquiry again, 72 seconds to 3 hours later.
+ * Not a double click — they could not tell whether it had gone through.
  */
-
-type ReplyBy = "whatsapp" | "email" | "call";
-
-const REPLY_BY: { id: ReplyBy; label: string; note?: string }[] = [
-  { id: "whatsapp", label: "WhatsApp", note: "fastest" },
-  { id: "email", label: "Email" },
-  { id: "call", label: "Call me back" },
-];
 
 const WHEN = ["This month", "Next month", "In 2-3 months", "Flexible"];
 const TERM = ["1 year or more", "6-11 months", "1-5 months", "I want to buy"];
 const WHO = ["1-2 adults", "Family with kids", "Bringing a pet"];
+
+/** What the form promises under the button. Keep it true or take it down. */
+const REPLY_PROMISE = "Thanya replies within 24 hours.";
 
 function Chip({
   label,
@@ -122,14 +122,13 @@ export function ContactForm({
     "idle",
   );
   const [error, setError] = useState("");
-  const [replyBy, setReplyBy] = useState<ReplyBy>("whatsapp");
+  const [useEmail, setUseEmail] = useState(false);
   const [when, setWhen] = useState("");
   const [term, setTerm] = useState("");
   const [who, setWho] = useState("");
 
   /** The quick questions belong on a listing, not on the general contact page. */
   const askDetails = Boolean(propertyTitle || defaultMessage);
-  const wantsPhone = replyBy === "whatsapp" || replyBy === "call";
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -138,18 +137,11 @@ export function ContactForm({
 
     const phone = (data.phone ?? "").trim();
     const email = (data.email ?? "").trim();
-    if (wantsPhone && phone.replace(/\D/g, "").length < 6) {
+    if (phone.replace(/\D/g, "").length < 6 && !email) {
       setStatus("error");
       setError(
-        replyBy === "whatsapp"
-          ? "Please add the number we should message on WhatsApp."
-          : "Please add the number we should call.",
+        "Please add a WhatsApp number, or an email, so we can reply to you.",
       );
-      return;
-    }
-    if (!wantsPhone && !email) {
-      setStatus("error");
-      setError("Please add the email address we should reply to.");
       return;
     }
 
@@ -160,7 +152,6 @@ export function ContactForm({
       when && `Move in: ${when}`,
       term && `Term: ${term}`,
       who && `Who: ${who}`,
-      `Reply by: ${REPLY_BY.find((r) => r.id === replyBy)?.label}`,
     ].filter(Boolean);
     const message = [answers.join(" · "), (data.message ?? "").trim()]
       .filter(Boolean)
@@ -172,7 +163,7 @@ export function ContactForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: data.name,
-          phone: wantsPhone ? phone : null,
+          phone: phone || null,
           email,
           message,
           property_id: propertyId ?? null,
@@ -194,26 +185,15 @@ export function ContactForm({
   }
 
   if (status === "success") {
-    const title = propertyReference
-      ? `Enquiry sent — ${propertyReference}`
-      : "Enquiry sent";
     return (
       <div className="flex flex-col items-center justify-center border border-gold/40 bg-charcoal p-10 text-center">
         <CheckCircle2 className="h-12 w-12 text-gold-dark" />
         <h3 className="mt-4 font-display text-2xl font-semibold text-paper">
-          {title}
+          {propertyReference ? `Enquiry sent — ${propertyReference}` : "Enquiry sent"}
         </h3>
-        {/*
-          The old screen said an advisor would be in touch "shortly" and four
-          visitors sent the same enquiry again, minutes or hours later. It is
-          not a double-click: they could not tell whether it had gone through.
-          So say that it landed, say what happens next, and leave the one-tap
-          way to get an answer now.
-        */}
         <p className="mt-2 max-w-sm text-sm text-paper/65">
-          It is with Thanya now, and she answers personally. If you would
-          rather not wait, message her on WhatsApp — it is the quickest way to
-          reach us.
+          It is with Thanya now, and she answers personally — within 24 hours.
+          If you would rather not wait, message her on WhatsApp.
         </p>
         <a
           href={whatsappLink(
@@ -236,35 +216,28 @@ export function ContactForm({
       <Field label="Full name" name="name" required placeholder="Your name" />
 
       <div>
-        <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-paper/60">
-          How should we reply?
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {REPLY_BY.map((r) => (
-            <Chip
-              key={r.id}
-              label={r.note ? `${r.label} (${r.note})` : r.label}
-              selected={replyBy === r.id}
-              onClick={() => {
-                setReplyBy(r.id);
-                if (status === "error") setStatus("idle");
-              }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {wantsPhone ? (
         <Field
-          key="phone"
-          label={replyBy === "whatsapp" ? "WhatsApp number" : "Phone number"}
+          label="WhatsApp number"
           name="phone"
           type="tel"
           placeholder="+44 7700 900000"
         />
-      ) : (
+        <p className="mt-1.5 text-xs text-paper/50">
+          The fastest way to reach us.{" "}
+          {!useEmail && (
+            <button
+              type="button"
+              onClick={() => setUseEmail(true)}
+              className="text-paper/70 underline underline-offset-2 hover:text-paper"
+            >
+              No WhatsApp? Use email instead
+            </button>
+          )}
+        </p>
+      </div>
+
+      {useEmail && (
         <Field
-          key="email"
           label="Email"
           name="email"
           type="email"
@@ -313,18 +286,24 @@ export function ContactForm({
 
       {status === "error" && <p className="text-sm text-red-500">{error}</p>}
 
-      <button
-        type="submit"
-        disabled={status === "loading"}
-        className="inline-flex h-13 items-center justify-center gap-2 bg-gold px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-gold-light disabled:opacity-60"
-      >
-        {status === "loading" ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Send className="h-4 w-4" />
-        )}
-        {status === "loading" ? "Sending…" : "Send Enquiry"}
-      </button>
+      <div>
+        <button
+          type="submit"
+          disabled={status === "loading"}
+          className="inline-flex h-13 w-full items-center justify-center gap-2 bg-gold px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-gold-light disabled:opacity-60"
+        >
+          {status === "loading" ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Send className="h-4 w-4" />
+          )}
+          {status === "loading" ? "Sending…" : "Send Enquiry"}
+        </button>
+        <p className="mt-2.5 text-center text-xs text-paper/55">
+          {REPLY_PROMISE}
+        </p>
+      </div>
+
       <p className="text-center text-xs text-paper/45">
         By submitting you agree to be contacted by Islander Home Phuket.
       </p>
