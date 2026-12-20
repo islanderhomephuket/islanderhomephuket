@@ -183,9 +183,6 @@ export default async function HomePage() {
         slides={HERO_SLIDES.length > 0 ? HERO_SLIDES : toSlides(featured)}
       />
 
-      {/* Rent or buy, short or long — the first question, answered in one click */}
-      <CategoryCards properties={all} />
-
       {/* Five ways into the sale stock */}
       {band.length > 0 && (
         <section className="bg-ink py-24 sm:py-32">
@@ -204,6 +201,9 @@ export default async function HomePage() {
           </Container>
         </section>
       )}
+
+      {/* Rent or buy, short or long — the first question, answered in one click */}
+      <CategoryCards properties={all} />
 
       {/* The rentals row (pool villas from 60K / new rentals) was removed at the
           user's request on 10/12/2026. Rentals are reached from /rent. */}
