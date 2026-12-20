@@ -67,6 +67,16 @@ export async function POST(request: Request) {
   const intent = body.intent === "buy" ? "buy" : "rent";
   const budget = str(body.budget, 80);
   const bedrooms = str(body.bedrooms, 4);
+  // Free text is not accepted here: only one of the chips the form offers,
+  // so a crafted payload cannot write its own line into the alert.
+  const PURPOSE = {
+    rent: ["Couple", "Family with kids", "Bringing a pet"],
+    buy: ["Live in it", "Investment", "Holiday home"],
+  } as const;
+  const purposeRaw = str(body.purpose, 40);
+  const purpose = (PURPOSE[intent] as readonly string[]).includes(purposeRaw)
+    ? purposeRaw
+    : "";
   const term = str(body.term, 60);
   const moveIn = str(body.move_in, 20);
   const notes = str(body.notes, 1500);
@@ -86,6 +96,10 @@ export async function POST(request: Request) {
     `Move-in: ${moveIn ? prettyDate(moveIn) : "flexible"}`,
   ];
   if (intent === "rent") lines.push(`Length of stay: ${term || "not given"}`);
+  if (purpose)
+    lines.push(
+      intent === "rent" ? `Who is coming: ${purpose}` : `Buying for: ${purpose}`,
+    );
   if (notes) lines.push("", notes);
 
   const message = lines.join("\n");

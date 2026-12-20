@@ -56,12 +56,33 @@ const TERMS = [
 
 const BEDROOMS = ["1", "2", "3", "4", "5+"] as const;
 
+/**
+ * Who is coming, or what the place is for — the same question the enquiry
+ * panel on a listing page asks, in the same words, so a brief and an enquiry
+ * read alike in the inbox and on the match board.
+ *
+ * It is the one answer that changes which listings we would even send. A
+ * couple and a family of five do not want the same three-bedroom, and a
+ * buyer who will live in the house cares about things an investor does not.
+ */
+const PURPOSE = {
+  rent: {
+    label: "Who is coming?",
+    options: ["Couple", "Family with kids", "Bringing a pet"],
+  },
+  buy: {
+    label: "What is it for?",
+    options: ["Live in it", "Investment", "Holiday home"],
+  },
+} as const;
+
 type Intent = "rent" | "buy";
 
 export function MatchRequestForm({ source = "request-page" }: { source?: string }) {
   const [intent, setIntent] = useState<Intent>("rent");
   const [areas, setAreas] = useState<string[]>([]);
   const [bedrooms, setBedrooms] = useState("");
+  const [purpose, setPurpose] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
     "idle",
   );
@@ -98,6 +119,7 @@ export function MatchRequestForm({ source = "request-page" }: { source?: string 
           intent,
           areas,
           bedrooms,
+          purpose,
           name: data.get("name"),
           email,
           phone,
@@ -154,7 +176,10 @@ export function MatchRequestForm({ source = "request-page" }: { source?: string 
             <Chip
               key={value}
               active={intent === value}
-              onClick={() => setIntent(value)}
+              onClick={() => {
+                setIntent(value);
+                setPurpose("");
+              }}
             >
               {value === "rent" ? "Rent" : "Buy"}
             </Chip>
@@ -209,6 +234,20 @@ export function MatchRequestForm({ source = "request-page" }: { source?: string 
               onClick={() => setBedrooms(bedrooms === n ? "" : n)}
             >
               {n}
+            </Chip>
+          ))}
+        </div>
+      </Group>
+
+      <Group label={PURPOSE[intent].label}>
+        <div className="flex flex-wrap gap-2.5">
+          {PURPOSE[intent].options.map((option) => (
+            <Chip
+              key={option}
+              active={purpose === option}
+              onClick={() => setPurpose(purpose === option ? "" : option)}
+            >
+              {option}
             </Chip>
           ))}
         </div>
