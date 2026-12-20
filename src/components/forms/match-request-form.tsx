@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
  * Roughly a seventh of the book is online at any time and the rest moves by
  * word of mouth, so the visitor who finds nothing on the grid is not a lost
  * visitor: they are the one worth asking. Budget, area, bedrooms, a move-in
- * date and how long they want it are the five answers needed to search the
- * off-site stock for them, and they are the five fields here.
+ * date, how long they want it and who it is for are what we need to search
+ * the off-site stock for them, and they are the fields here.
  *
  * It writes to the same `leads` table as the enquiry form — one inbox, one
  * Telegram alert — with the answers composed into the message, so nothing

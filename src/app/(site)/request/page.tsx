@@ -46,9 +46,9 @@ export default function RequestPage() {
             Tell us what you&apos;re looking for
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-paper/70">
-            Five answers are all we need: your budget, where you want to be, how
-            many bedrooms, when you&apos;d move in and how long for. We&apos;ll
-            do the searching and come back with what fits.
+            A few answers are all we need: your budget, where you want to be,
+            how many bedrooms, who it&apos;s for and when you&apos;d move in.
+            We&apos;ll do the searching and come back with what fits.
           </p>
         </Container>
       </section>
