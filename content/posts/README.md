@@ -16,7 +16,7 @@ and re-running updates the live post rather than creating a second one.
   "slug": "ascii-kebab-case",
   "title": "…",
   "excerpt": "One or two sentences — this is the meta description and the card blurb.",
-  "cover_image": "https://…/property-media/<listing-slug>/1.jpg",
+  "cover_image": "https://img.islanderhomephuket.com/blog-covers/<slug>-photo-<YYYYMMDD>.jpg",
   "author": "Islander Home Team",
   "tags": ["Area guide", "Bang Tao"],
   "content": "<p>Raw HTML…</p>"
@@ -44,5 +44,9 @@ scroll instead of breaking the layout on a phone.
   is hidden everywhere — the journal list, the sitemap and its own URL — and it appears within
   the 5-minute ISR window after that time. Links to a scheduled post render as plain text until
   it is live.
-- **Covers are headline graphics** (1200×630, the headline designed into the image), uploaded to
-  `property-media/blog-covers/<slug>.jpg`. The post page shows the cover whole, above the title.
+- **Covers are a real listing photo** (since 2026-12-10) — no headline text on the image, small logo
+  only, a different photo per post. They live on Cloudflare R2, not Supabase storage, at
+  `https://img.islanderhomephuket.com/blog-covers/<slug>-photo-<YYYYMMDD>.jpg`; upload with `r2Put`
+  from `islander-home-poster/tools/r2.mjs` and confirm the URL returns 200 before publishing.
+  The post page shows the cover whole, above the title.
+- **Keep the title under 60 characters** including any suffix — Google cuts it there.

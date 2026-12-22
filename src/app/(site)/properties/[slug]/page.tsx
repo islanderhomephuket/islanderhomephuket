@@ -76,7 +76,7 @@ export async function generateMetadata({
   const searchTitle = propertyTitle(property);
   const description = propertyDescription(property);
   return {
-    title: { absolute: `${searchTitle} | ${SITE.shortName}` },
+    title: { absolute: searchTitle },
     description,
     alternates: { canonical: `/properties/${property.slug}` },
     openGraph: {
