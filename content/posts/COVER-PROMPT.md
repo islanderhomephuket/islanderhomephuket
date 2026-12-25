@@ -1,3 +1,9 @@
+> **SUPERSEDED 2026-12-10.** Covers are no longer generated images with a headline on them.
+> Each post now uses a different REAL listing photo with no text, resized by
+> `scripts/set-cover.mjs` and uploaded to Cloudflare R2 at
+> `img.islanderhomephuket.com/blog-covers/<slug>-<yyyymmdd>.jpg`. The owner rejected the
+> generated covers as samey. This file is kept only as a record of the old template.
+
 # Blog cover prompt (image-generation)
 
 Covers for the daily blog are generated as images, not rendered from HTML. The user
