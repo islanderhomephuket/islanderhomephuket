@@ -43,6 +43,34 @@ const AVAILABLE = new RegExp(
   "i",
 );
 
+/** `available now until|till|to|– 12 January [2027]` */
+const NOW_UNTIL = new RegExp(
+  String.raw`\bavailable\s+now\s*(?:until|till|to|-|–)\s*(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(${MONTH_PATTERN})\b\.?(?:,?\s+(\d{4}))?`,
+  "i",
+);
+
+/** A day + month (+ year) that is still ahead of `now`, else null. */
+function dateAhead(
+  dayStr: string,
+  monthWord: string,
+  yearStr: string | undefined,
+  now: Date,
+): Availability | null {
+  const month = monthIndex(monthWord);
+  const day = Number(dayStr);
+  if (month < 0 || day < 1 || day > 31) return null;
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  let year = yearStr ? Number(yearStr) : now.getUTCFullYear();
+  if (!yearStr && Date.UTC(year, month, day) <= today) year += 1;
+  const when = Date.UTC(year, month, day);
+  if (when <= today) return null;
+  if (!yearStr && when - today > ROLL_FORWARD_MONTHS * 31 * 86400000) return null;
+  return {
+    date: new Date(when).toISOString().slice(0, 10),
+    label: `${day} ${SHORT_MONTHS[month]}`,
+  };
+}
+
 /** How far ahead a year-less date may be rolled into next year. */
 const ROLL_FORWARD_MONTHS = 4;
 
@@ -70,6 +98,17 @@ export function parseAvailability(
   now: Date = new Date(),
 ): Availability | null {
   if (!description) return null;
+  // "Available now until 12 January 2027" — free today but only for a window
+  // (user, 26/12/2026, D Condo Reef). The pill reads "Available Now – 12 Jan"
+  // and its date is the END of the window, so the card's own clock check drops
+  // it once the window closes. After that the window is cut out and whatever
+  // the text says next ("and again from 10 February") is read as usual.
+  const until = NOW_UNTIL.exec(description);
+  if (until) {
+    const end = dateAhead(until[1], until[2], until[3], now);
+    if (end) return { date: end.date, label: `Now – ${end.label}` };
+    description = description.replace(until[0], "");
+  }
   // A listing that says it is free today is free today, whatever windows it
   // lists further down. A short-term calendar ("available now until 18
   // December, available 18 January to 6 February") would otherwise be stamped

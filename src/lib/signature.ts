@@ -67,7 +67,8 @@ const COVERS: Record<string, SignatureCover> = {
   },
   "kathu-dcondo-reef-short-term-condo-20k": {
     headline: "Short Term",
-    sub: "D Condo Reef",
+    // User 2026-12-26: free now until 12 Jan, then again after 10 Feb.
+    sub: "Available Now – 12 Jan",
   },
   "annara-luxury-pool-villa-cherng-talay-bt08": {
     headline: "Stunning\nPool Villa",
